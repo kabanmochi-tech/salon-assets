@@ -2,22 +2,47 @@ import type { Metadata } from "next";
 import { LINE_ID, LINE_NAME, LINE_URL, SERVICE_NAME } from "@/lib/public";
 
 export const metadata: Metadata = {
-  title: { absolute: "ビデオのかばんもち｜準備中（先行案内）" },
+  title: { absolute: "ビデオのかばんもち｜これから順次投稿" },
   description:
-    "ビデオのかばんもちは、賃貸経営の実務・融資・AI活用を動画で学べる講座シリーズです。動画本編はnoteの有料記事をご購入いただいた方限定で視聴できる仕組みになる予定です。公開時は公式LINE「かばんたろう」でお知らせします。",
+    "ビデオのかばんもちは、これから順次投稿する動画の案内です。いまはまだ視聴できません。講座1は約2時間・49,000円（税込）。公開はnoteの有料記事で、お知らせは公式LINE「かばんたろう」です。",
 };
 
-const THEMES = [
-  "金融機関への資料づくり・融資の考え方",
-  "AIを使った賃貸経営の実務効率化",
-  "集客・発信とコミュニティ運営の仕組み",
+const COURSES = [
+  {
+    no: "1",
+    status: "価格確定",
+    statusClass: "course-set",
+    title: "パートさんの採用から、物件情報データベースの自動化まで",
+    body: "パートさんに物件情報を調べてもらうやり方までを、実践の流れでお伝えするビデオです。",
+    price: "約2時間／49,000円（税込）",
+  },
+  {
+    no: "2",
+    status: "価格未定・今後発表",
+    statusClass: "course-later",
+    title: "note起点のSNS連動仕組みづくり",
+    body: "noteの記事を起点に、SNSへつなぐ仕組みの作り方です。",
+    price: "価格未定・今後発表",
+  },
+  {
+    no: "3",
+    status: "価格未定・今後発表",
+    statusClass: "course-later",
+    title: "100名・1,000名集客のやり方",
+    body: "100名、そして1,000名まで人を集めるやり方です。",
+    price: "価格未定・今後発表",
+  },
 ] as const;
 
 export default function VideoPage() {
   return (
     <section className="wrap wrap-narrow">
-      <p className="kicker">準備中（先行案内）</p>
+      <p className="kicker">これから順次投稿</p>
       <h1>ビデオのかばんもち</h1>
+      <p>
+        <strong>こういうビデオが、今後投稿されます。</strong>
+        ビデオはこれから順次投稿します。このページを開いても、いま動画を再生することはできません。
+      </p>
       <div className="mascot-frame video-hero">
         <img
           src="/images/kabanmochi-hero.webp"
@@ -26,34 +51,56 @@ export default function VideoPage() {
           height={800}
         />
       </div>
-      <p>
-        「ビデオのかばんもち」は、賃貸経営の実務、融資、AI活用を動画で学べる講座シリーズです。現在、公開の準備を進めています。価格と公開日は、まだお知らせしていません。
-      </p>
-      <p>
-        <strong>動画本編は、noteの有料記事をご購入いただいた方限定で視聴できる仕組みになる予定です。</strong>
-        このページは、公開までの案内です。
-      </p>
-      <h2>予定しているテーマ</h2>
-      <ul className="video-themes">
-        {THEMES.map((theme, index) => (
-          <li className="video-theme" key={theme}>
-            <span className="step-no">{index + 1}</span> {theme}
+      <p>下の3講座は、公開する内容と価格の予告です。準備ができたものから、一本ずつ出します。</p>
+
+      <h2>公開予定の3講座</h2>
+      <ol className="video-themes">
+        {COURSES.map((course) => (
+          <li className="video-theme" key={course.no}>
+            <span className="step-no">{course.no}</span>
+            <p className={`course-status ${course.statusClass}`}>{course.status}</p>
+            <h3>
+              講座{course.no}
+              <span>
+                {course.no === "3" ? (
+                  <>
+                    100名・1,000名集客の
+                    <br />
+                    やり方
+                  </>
+                ) : (
+                  course.title
+                )}
+              </span>
+            </h3>
+            <p>{course.body}</p>
+            <p className="course-price">{course.price}</p>
           </li>
         ))}
-      </ul>
-      <h2>公開のお知らせ</h2>
+      </ol>
+
+      <h2>視聴のしかた</h2>
+      <p>
+        各ビデオは、準備ができしだい note の有料記事として順次投稿します。ご購入いただいた方だけが、その記事にある限定の動画リンクから視聴できます。記事を買う前に、このページで本編を見ることはできません。
+      </p>
+      <p>
+        新しいビデオを出したときは、公式LINE「{LINE_NAME}」（{LINE_ID}）でお知らせします。
+      </p>
+
       <aside className="line-card">
-          <img
+        <img
           src="/images/kaban-hero.webp"
           alt="手を振り、グラフのボードを持つかばんのキャラクター、かばんたろう"
           width={800}
           height={800}
           loading="lazy"
         />
-          <div>
+        <div>
           <p className="bubble">
-            公式LINE「{LINE_NAME}」でも質問・最新案内を受け取れます！
-            <span>公開するときは、{LINE_ID} でお知らせします。</span>
+            公式LINE「{LINE_NAME}」で、ビデオの公開をお知らせします。
+            <span>
+              {LINE_ID}　投稿の順番と価格が決まったときも、こちらでご案内します。
+            </span>
           </p>
           <p className="hero-actions">
             <a className="btn btn-navy" href={LINE_URL}>
