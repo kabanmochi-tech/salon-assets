@@ -7,6 +7,7 @@ import {
   PAYMENT_LABEL,
   STATUSES,
   planById,
+  planKindLabelFromConsultation,
   priceLabel,
   statusLabel,
 } from "@/lib/public";
@@ -88,6 +89,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         {rows.length === 0 ? <p>まだ申込はありません。</p> : null}
         {rows.map((row) => {
           const plan = planById(row.plan);
+          const planKind = planKindLabelFromConsultation(row.consultation);
+          const consultationBody = row.consultation?.replace(/^\[計画種別: [^\]]+\]\n?/, "") ?? "";
           return (
             <article className="app-card" key={row.id}>
               <h2>{row.receipt_no}</h2>
@@ -103,8 +106,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 LINE：{row.line_name}
                 <br />
                 {PAYMENT_LABEL[row.payment_method]}
+                <br />
+                計画種別：{planKind ?? "未記録"}
               </p>
-              <p className="pre">{row.consultation ? row.consultation : "相談内容の記入なし"}</p>
+              <p className="pre">{consultationBody ? consultationBody : "相談内容の記入なし"}</p>
               <form className="status-form" method="post" action={`/api/admin/applications/${row.id}`}>
                 <label>
                   ステータス

@@ -1,8 +1,11 @@
 import "server-only";
 import {
+  consultationWithPlanKind,
   isEntityType,
   isPlanId,
+  isPlanKindId,
   planById,
+  planKindById,
   type EntityType,
   type PaymentMethod,
   type PlanId,
@@ -20,7 +23,9 @@ export type ApplicationInput = {
   consultation: string | null;
 };
 
-export type FieldErrors = Partial<Record<"plan" | "name" | "email" | "lineName" | "entityType" | "paymentMethod" | "consultation" | "agree", string>>;
+export type FieldErrors = Partial<
+  Record<"plan" | "planKind" | "name" | "email" | "lineName" | "entityType" | "paymentMethod" | "consultation" | "agree", string>
+>;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -44,6 +49,10 @@ export function parseApplication(input: unknown): { ok: true; value: Application
   const planRaw = typeof body.plan === "string" ? body.plan : "";
   const plan = isPlanId(planRaw) ? planById(planRaw) : null;
   if (!plan) errors.plan = "希望プランを選択してください。";
+
+  const kindRaw = typeof body.planKind === "string" ? body.planKind : "";
+  const planKind = isPlanKindId(kindRaw) ? planKindById(kindRaw) : null;
+  if (!planKind) errors.planKind = "作成したい事業計画の種類を1つ選んでください。";
 
   const name = oneLine(body.name, 80);
   if (!name) errors.name = "お名前を80文字以内で入力してください。";
@@ -71,7 +80,16 @@ export function parseApplication(input: unknown): { ok: true; value: Application
 
   if (body.agree !== true) errors.agree = "特定商取引法に基づく表記、利用規約、プライバシーポリシーへの同意が必要です。";
 
-  if (Object.keys(errors).length > 0 || !plan || !name || !email || !lineName || !isEntityType(entityRaw) || paymentMethod !== "bank") {
+  if (
+    Object.keys(errors).length > 0 ||
+    !plan ||
+    !planKind ||
+    !name ||
+    !email ||
+    !lineName ||
+    !isEntityType(entityRaw) ||
+    paymentMethod !== "bank"
+  ) {
     return { ok: false, errors };
   }
 
@@ -86,7 +104,7 @@ export function parseApplication(input: unknown): { ok: true; value: Application
       lineName,
       entityType: entityRaw,
       paymentMethod: "bank",
-      consultation,
+      consultation: consultationWithPlanKind(planKind.title, consultation),
     },
   };
 }

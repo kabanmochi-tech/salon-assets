@@ -4,6 +4,7 @@ export const SIGNATURE = "かばん";
 export const LINE_URL = "https://line.me/R/ti/p/@372jxebi";
 export const LINE_ID = "@372jxebi";
 export const LINE_NAME = "かばんたろう";
+export const NOTE_96_URL = "https://note.com/kabanmochiooya/n/n7b0b53e23bee";
 export const DISCLAIMER =
   "本サービスは資料作成の支援・レビューであり、実際の融資可否・条件は各金融機関の審査で決まります。";
 
@@ -19,7 +20,7 @@ export const PLANS = [
     audience: "信用金庫・信用組合、日本政策金融公庫",
     forWhom:
       "次の物件の購入・建築・リフォームや、事業を回すための資金など、1つの資金で相談したい方。創業前の方も対象です。",
-    materials: "表紙、事業計画書、資金使途の内訳、返済財源の3パターンほか",
+    materials: "3つのうち1つ。公庫の創業計画書と事業計画、信金・信組の運転資金、信金・信組の設備資金",
   },
   {
     id: "fullset",
@@ -34,6 +35,50 @@ export const PLANS = [
     materials: "表紙、企業概要書、会社案内、決算の説明、所有物件と借入の一覧、5年の計画、想定問答ほか",
   },
 ] as const;
+
+export const PLAN_KINDS = [
+  {
+    id: "koko-startup",
+    title: "公庫に提出する創業計画書と事業計画",
+    when: "これから事業を始めるとき。日本政策金融公庫へ、創業計画書とその裏づけの事業計画を1セットで出します。",
+  },
+  {
+    id: "shinkin-working",
+    title: "信金・信組に提出する運転資金の事業計画",
+    when: "修繕、入居の促進、税金の支払いなど、事業を回す資金を信用金庫・信用組合に相談するとき。",
+  },
+  {
+    id: "shinkin-equipment",
+    title: "信金・信組に提出する設備資金の事業計画",
+    when: "物件の購入、建築、リフォームなど、設備の資金を信用金庫・信用組合に相談するとき。",
+  },
+  {
+    id: "undecided",
+    title: "未定・相談したい",
+    when: "どれが近いか分からないときは、資金の中身を伺ってから一緒に選びます。",
+  },
+] as const;
+
+export type PlanKindId = (typeof PLAN_KINDS)[number]["id"];
+
+export function isPlanKindId(value: string): value is PlanKindId {
+  return PLAN_KINDS.some((item) => item.id === value);
+}
+
+export function planKindById(id: string) {
+  return PLAN_KINDS.find((item) => item.id === id) ?? null;
+}
+
+export function consultationWithPlanKind(label: string, consultation: string | null): string {
+  const head = `[計画種別: ${label}]`;
+  return consultation ? `${head}\n${consultation}` : head;
+}
+
+export function planKindLabelFromConsultation(text: string | null): string | null {
+  if (!text) return null;
+  const match = text.match(/^\[計画種別: ([^\]]+)\]/);
+  return match?.[1] ?? null;
+}
 
 export type PlanId = (typeof PLANS)[number]["id"];
 export type EntityType = "individual" | "corporation";

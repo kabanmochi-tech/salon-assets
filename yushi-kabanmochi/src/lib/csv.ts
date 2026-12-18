@@ -1,6 +1,6 @@
 import "server-only";
 import { formatTokyo } from "@/lib/format";
-import { ENTITY_LABEL, PAYMENT_LABEL, planById, priceLabel, statusLabel } from "@/lib/public";
+import { ENTITY_LABEL, PAYMENT_LABEL, planById, planKindLabelFromConsultation, priceLabel, statusLabel } from "@/lib/public";
 import type { ApplicationRow } from "@/lib/applications";
 
 function cell(value: string): string {
@@ -14,6 +14,7 @@ export function applicationsToCsv(rows: ApplicationRow[]): string {
     "受付番号",
     "受付日時",
     "プラン",
+    "計画種別",
     "料金",
     "お名前",
     "メールアドレス",
@@ -31,6 +32,7 @@ export function applicationsToCsv(rows: ApplicationRow[]): string {
         row.receipt_no,
         formatTokyo(row.created_at),
         plan?.name ?? row.plan,
+        planKindLabelFromConsultation(row.consultation) ?? "",
         priceLabel(row.price_ex, row.price_in),
         row.applicant_name,
         row.email,

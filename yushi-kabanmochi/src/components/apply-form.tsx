@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { DISCLAIMER, PLANS, PROVIDER, priceLabel } from "@/lib/public";
+import { DISCLAIMER, PLAN_KINDS, PLANS, PROVIDER, priceLabel } from "@/lib/public";
 
 type Errors = Partial<Record<string, string>>;
 
@@ -39,6 +39,7 @@ export function ApplyForm() {
     const form = new FormData(event.currentTarget);
     const payload = {
       plan: form.get("plan"),
+      planKind: form.get("planKind"),
       name: form.get("name"),
       email: form.get("email"),
       lineName: form.get("lineName"),
@@ -105,6 +106,25 @@ export function ApplyForm() {
           ))}
         </div>
         {errors.plan ? <p className="error">{errors.plan}</p> : null}
+      </fieldset>
+
+      <fieldset>
+        <legend>作成したい事業計画の種類（1つ）</legend>
+        <p className="help">
+          事業計画パックは、次の3つのうちどれか1つを作ります。新規開拓フルセットの方は、近いものか「未定・相談したい」を選んでください。
+        </p>
+        <div className="choices">
+          {PLAN_KINDS.map((kind) => (
+            <label className="choice" key={kind.id}>
+              <input type="radio" name="planKind" value={kind.id} required />
+              <span>
+                <strong>{kind.title}</strong>
+                <small>{kind.when}</small>
+              </span>
+            </label>
+          ))}
+        </div>
+        {errors.planKind ? <p className="error">{errors.planKind}</p> : null}
       </fieldset>
 
       <label className="field">

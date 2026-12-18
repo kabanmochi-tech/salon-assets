@@ -1,5 +1,6 @@
 import { ApplyForm } from "@/components/apply-form";
-import { DISCLAIMER, LINE_ID, LINE_NAME, LINE_URL, PLANS, PROVIDER, priceLabel } from "@/lib/public";
+import { SampleSheets } from "@/components/sample-sheets";
+import { DISCLAIMER, LINE_ID, LINE_NAME, LINE_URL, NOTE_96_URL, PLAN_KINDS, PLANS, PROVIDER, priceLabel } from "@/lib/public";
 
 const yen = new Intl.NumberFormat("ja-JP");
 
@@ -24,12 +25,21 @@ const STEPS: { no: string; title: React.ReactNode; text: string }[] = [
   { no: "5", title: <>記入済み資料の<br />個別レビュー</>, text: "パックは10日、フルセットは1か月が目安です。" },
 ];
 
-const PATTERNS = [
-  { title: "事業計画パック・設備資金", text: "物件の購入、建築、リフォーム。" },
-  { title: "事業計画パック・運転資金", text: "修繕、入居の促進、税金など、事業を回す資金。" },
-  { title: "事業計画パック・公庫の創業計画書", text: "創業前の方。正式な様式はご本人が記入します。" },
-  { title: "新規開拓フルセット", text: "まだ取引のない金融機関へ、初めて持ち込む一式。" },
-];
+const PACK_KINDS = PLAN_KINDS.filter((item) => item.id !== "undecided");
+
+function KindCards() {
+  return (
+    <ol className="kind-grid">
+      {PACK_KINDS.map((item, index) => (
+        <li key={item.id}>
+          <span className="no">0{index + 1}</span>
+          <h3>{item.title}</h3>
+          <p>{item.when}</p>
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 export function Landing() {
   const pack = PLANS[0];
@@ -247,6 +257,23 @@ export function Landing() {
             ))}
           </ul>
         </div>
+        <div className="pack-block">
+          <p className="kicker">事業計画パックで作るもの</p>
+          <h3>3つのうち、どれか1つです。</h3>
+          <p>4点セットは共通の道具です。事業計画そのものは、相談する資金に合わせて次の1つだけを作ります。</p>
+          <KindCards />
+          <aside className="note-callout">
+            <p>
+              作り方のイメージは、公式LINEの有料記事（96資料）を読みながら、金融機関に提出する資料一式を自分で書いていく形です。記事で見た型を、ひな形の欄に当てはめていきます。
+            </p>
+            <a href={NOTE_96_URL} target="_blank" rel="noreferrer">
+              96資料の有料記事を見る
+            </a>
+          </aside>
+          <h3>こんな感じの資料です。</h3>
+          <p>下の4枚は作成イメージ（サンプル）です。実在の数字や、特定の法人の内容ではありません。</p>
+          <SampleSheets />
+        </div>
       </section>
 
       <section className="wrap" id="plans">
@@ -340,14 +367,12 @@ export function Landing() {
             </tbody>
           </table>
         </div>
-        <ul className="chip-row">
-          {PATTERNS.map((item) => (
-            <li key={item.title}>
-              <strong>{item.title}</strong>
-              <p>{item.text}</p>
-            </li>
-          ))}
-        </ul>
+        <div className="pack-block">
+          <p className="kicker">プラン比較の補足</p>
+          <h3>事業計画パックは、この3枚のどれか1つ。</h3>
+          <p>新規開拓フルセットは、まだ取引のない金融機関へ初めて持ち込む一式です。パックの3種とは別の商品です。</p>
+          <KindCards />
+        </div>
         <p className="disclaimer">
           ※{pack.name} {priceLabel(pack.priceEx, pack.priceIn)}／{full.name} {priceLabel(full.priceEx, full.priceIn)}。{DISCLAIMER}
         </p>
