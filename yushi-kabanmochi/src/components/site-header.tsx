@@ -6,9 +6,13 @@ export function SiteHeader() {
       </a>
       <div className="header-bar">
         <a className="brand" href="/">
-          <span className="brand-mark" aria-hidden="true">
-            か
-          </span>
+          <img
+            className="brand-avatar"
+            src="/images/kabanmochi-icon.webp"
+            alt=""
+            width={480}
+            height={480}
+          />
           <span>
             <span className="brand-kicker">融資の</span>
             <span className="brand-name">かばんもち</span>

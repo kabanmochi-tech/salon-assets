@@ -74,11 +74,17 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
           </p>
         )}
         <p>2営業日を過ぎても連絡がないときは、公式LINE「{LINE_NAME}」へ受付番号を添えて再度メッセージをお送りください。</p>
-        <p>
-          <a className="btn btn-navy" href={LINE_URL}>
-            公式LINE「{LINE_NAME}」へ連絡する
-          </a>
-        </p>
+        <aside className="line-card">
+          <img src="/images/kaban-hero.webp" alt="手を振り、グラフのボードを持つかばんのキャラクター、かばんたろう" width={800} height={800} />
+          <div>
+            <p className="bubble">公式LINE「{LINE_NAME}」でも質問・最新案内を受け取れます！</p>
+            <p>
+              <a className="btn btn-navy" href={LINE_URL}>
+                公式LINE「{LINE_NAME}」へ連絡する
+              </a>
+            </p>
+          </div>
+        </aside>
         <p className="fine">マイナンバー、口座番号、身分証など、レビューに要らない情報は送らないでください。</p>
         <p className="disclaimer">※{DISCLAIMER}</p>
         <p className="sig">

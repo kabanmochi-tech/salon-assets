@@ -6,11 +6,19 @@ export function SiteFooter() {
       <div className="footer-inner">
         <p className="kicker">提供</p>
         <strong>{PROVIDER}</strong>
-        <p>
-          公式LINE「{LINE_NAME}」（{LINE_ID}）
-          <br />
-          <a href={LINE_URL}>友だち追加</a>
-        </p>
+        <div className="footer-line">
+          <img
+            src="/images/kaban-hero.webp"
+            alt="手を振り、グラフのボードを持つかばんのキャラクター、かばんたろう"
+            width={800}
+            height={800}
+          />
+          <p>
+            公式LINE「{LINE_NAME}」（{LINE_ID}）
+            <br />
+            <a href={LINE_URL}>友だち追加</a>
+          </p>
+        </div>
         <ul className="footer-nav">
           <li>
             <a href="/tokushoho">特定商取引法に基づく表記</a>
