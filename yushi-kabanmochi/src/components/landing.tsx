@@ -114,7 +114,6 @@ export function Landing() {
               alt="電卓と書類の前で考え込む、紺のスーツのかばんもち"
               width={800}
               height={800}
-              loading="lazy"
             />
           </div>
           <div className="ba-board">
@@ -149,7 +148,6 @@ export function Landing() {
               alt="赤ペンと表のクリップボードを持つかばんもち。足元に革のかばん"
               width={800}
               height={800}
-              loading="lazy"
             />
           </div>
           <div>
@@ -346,8 +344,8 @@ export function Landing() {
         <h2>質問も、無料の目安も、公式LINEへ。</h2>
         <aside className="line-card">
           <img
-            src="/images/kaban-hero.webp"
-            alt="手を振り、グラフのボードを持つかばんのキャラクター"
+            src="/images/kabanmochi-icon.webp"
+            alt="かばんもち"
             width={800}
             height={800}
             loading="lazy"
@@ -367,8 +365,11 @@ export function Landing() {
                 <p>所在地は市区町村まで。2026年12月時点の目安です。融資の可否と条件は、審査で決まります。</p>
               </li>
             </ul>
-            <p>
-              <a className="btn btn-navy" href={LINE_URL}>
+            <p className="hero-actions">
+              <a className="btn btn-navy" href="/shindan">
+                30秒の無料診断
+              </a>
+              <a className="btn btn-ghost" href={LINE_URL}>
                 公式LINE「{LINE_NAME}」を開く
               </a>
             </p>

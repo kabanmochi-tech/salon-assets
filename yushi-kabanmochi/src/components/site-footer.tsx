@@ -8,10 +8,10 @@ export function SiteFooter() {
         <strong>{PROVIDER}</strong>
         <div className="footer-line">
           <img
-            src="/images/kaban-hero.webp"
-            alt="手を振り、グラフのボードを持つかばんのキャラクター"
-            width={800}
-            height={800}
+            src="/images/kabanmochi-icon.webp"
+            alt="かばんもち"
+            width={480}
+            height={480}
           />
           <p>
             公式LINE「{LINE_NAME}」

@@ -75,7 +75,7 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
         )}
         <p>2営業日を過ぎても連絡がないときは、公式LINE「{LINE_NAME}」へ受付番号を添えて再度メッセージをお送りください。</p>
         <aside className="line-card">
-          <img src="/images/kaban-hero.webp" alt="手を振り、グラフのボードを持つかばんのキャラクター" width={800} height={800} />
+          <img src="/images/kabanmochi-icon.webp" alt="かばんもち" width={480} height={480} />
           <div>
             <p className="bubble">公式LINE「{LINE_NAME}」でも質問・最新案内を受け取れます！</p>
             <p>
