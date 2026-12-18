@@ -1,7 +1,7 @@
 import { ApplyForm } from "@/components/apply-form";
 import { RecordVisuals } from "@/components/record-visuals";
 import { SampleSheets } from "@/components/sample-sheets";
-import { DISCLAIMER, LINE_NAME, LINE_URL, NOTE_96_URL, PLAN_KINDS, PLANS, PROVIDER, priceLabel } from "@/lib/public";
+import { DISCLAIMER, LINE_NAME, LINE_URL, PLAN_KINDS, PLANS, PROVIDER, priceLabel } from "@/lib/public";
 
 const yen = new Intl.NumberFormat("ja-JP");
 
@@ -195,9 +195,7 @@ export function Landing() {
             <p>
               作り方のイメージは、公式LINEの有料記事（96資料）を読みながら、金融機関に提出する資料一式を自分で書いていく形です。記事で見た型を、ひな形の欄に当てはめていきます。
             </p>
-            <a href={NOTE_96_URL} target="_blank" rel="noreferrer">
-              96資料の有料記事を見る
-            </a>
+            <a href="/seminar96">96資料の有料記事を見る</a>
           </aside>
           <h3>届く資料は、この4つです。</h3>
           <SampleSheets />
