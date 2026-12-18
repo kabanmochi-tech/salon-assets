@@ -67,12 +67,12 @@ export function Landing() {
                   <span>借入比率（アパート7棟）</span>
                 </li>
                 <li>
-                  <strong>約43%</strong>
-                  <span>アパート7棟のCCR・回収 約2.3年</span>
+                  <strong>1.9年</strong>
+                  <span>出したお金が戻る目安</span>
                 </li>
                 <li>
-                  <strong>約7.5%</strong>
-                  <span>自己資金の割合</span>
+                  <strong>ほぼゼロ</strong>
+                  <span>実質の自己資金</span>
                 </li>
               </ul>
               <div className="hero-actions">
@@ -100,7 +100,7 @@ export function Landing() {
 
       <section className="wrap" id="record">
         <p className="kicker">かばんの実績</p>
-        <h2>自己資金を抑えて、出口まで。</h2>
+        <h2>手元を残して、45室まで。</h2>
         <RecordVisuals />
       </section>
 
@@ -201,9 +201,26 @@ export function Landing() {
               96資料の有料記事を見る
             </a>
           </aside>
-          <h3>こんな感じの資料です。</h3>
-          <p>下の4枚は作成イメージ（サンプル）です。実在の数字や、特定の法人の内容ではありません。</p>
+          <h3>届く資料は、この4つです。</h3>
           <SampleSheets />
+          <ol className="pro-steps">
+            <li>
+              <b>1</b>
+              <span>申し込む</span>
+            </li>
+            <li>
+              <b>2</b>
+              <span>資料一式が届く</span>
+            </li>
+            <li>
+              <b>3</b>
+              <span>数字を入れてレビュー</span>
+            </li>
+            <li>
+              <b>4</b>
+              <span>金融機関へ持っていく</span>
+            </li>
+          </ol>
         </div>
       </section>
 

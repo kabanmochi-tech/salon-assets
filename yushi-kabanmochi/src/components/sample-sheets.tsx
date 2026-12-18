@@ -2,22 +2,22 @@ const SAMPLES = [
   {
     id: "cover",
     no: "例①",
-    title: "表紙・法人概要＆自己PRシート",
+    title: "法人概要書",
   },
   {
     id: "sim",
     no: "例②",
-    title: "事業計画・収支シミュレーション表",
+    title: "事業計画書",
   },
   {
     id: "funds",
     no: "例③",
-    title: "資金使途・返済計画シート",
+    title: "決算アピールシート",
   },
   {
     id: "check",
     no: "例④",
-    title: "金融機関提出チェックリスト＆面談メモ",
+    title: "不足資料リスト",
   },
 ] as const;
 
@@ -151,11 +151,7 @@ export function SampleSheets() {
       <article className="sheet">
         <p className="sheet-tag">作成イメージ（サンプル）</p>
         <p className="sheet-no">{SAMPLES[3].no}</p>
-        <h3>
-          金融機関提出チェックリスト＆
-          <br />
-          面談メモ
-        </h3>
+        <h3>{SAMPLES[3].title}</h3>
         <div className="sheet-page">
           <ul className="sheet-check">
             <li>登記簿</li>
