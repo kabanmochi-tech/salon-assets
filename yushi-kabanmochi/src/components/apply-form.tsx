@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { DISCLAIMER, PLANS, priceLabel } from "@/lib/public";
+import { DISCLAIMER, PLANS, PROVIDER, priceLabel } from "@/lib/public";
 
 type Errors = Partial<Record<string, string>>;
 
@@ -81,7 +81,7 @@ export function ApplyForm() {
       <p className="kicker">お申込み</p>
       <h2>申込フォーム</h2>
       <p className="help">
-        送信はお申込みの受付です。内容を確認のうえ、2営業日以内にご記入の連絡先へご連絡します。お受けできる場合に、{`SK Libra株式会社`}から請求書をお送りします。
+        送信はお申込みの受付です。内容を確認のうえ、2営業日以内にご記入の連絡先へご連絡します。お受けできる場合に、{PROVIDER}から請求書をお送りします。
       </p>
       {formError ? (
         <p className="form-alert" role="alert" tabIndex={-1} ref={alertRef}>
@@ -144,26 +144,15 @@ export function ApplyForm() {
         {errors.entityType ? <p className="error">{errors.entityType}</p> : null}
       </fieldset>
 
-      <fieldset>
-        <legend>希望支払方法</legend>
-        <div className="choices">
-          <label className="choice">
-            <input type="radio" name="paymentMethod" value="bank" required />
-            <span>
-              銀行振込（請求書前払い）
-              <small>SK Libra株式会社から請求書をお送りします。ご入金の確認後に資料をお渡しします。</small>
-            </span>
-          </label>
-          <label className="choice">
-            <input type="radio" name="paymentMethod" value="card" />
-            <span>
-              クレジットカード決済希望
-              <small>決済用のリンクが用意できている場合は受付完了画面に表示します。未設定のときは、リンクを個別にお送りします。</small>
-            </span>
-          </label>
-        </div>
+      <div className="pay-box">
+        <p className="kicker">お支払い</p>
+        <p>
+          <strong>銀行振込（{PROVIDER}からの請求書による前払い）</strong>
+        </p>
+        <p className="help">この方法のみです。内容を確認のうえ、{PROVIDER}から請求書をお送りします。ご入金の確認後に資料をお渡しします。</p>
+        <input type="hidden" name="paymentMethod" value="bank" />
         {errors.paymentMethod ? <p className="error">{errors.paymentMethod}</p> : null}
-      </fieldset>
+      </div>
 
       <label className="field">
         相談内容・物件概要（任意）

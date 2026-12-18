@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ApplyForm } from "@/components/apply-form";
-import { PLANS, priceLabel } from "@/lib/public";
+import { PLANS, PROVIDER, priceLabel } from "@/lib/public";
 
 export const metadata: Metadata = {
   title: "お申込み",
@@ -14,7 +14,7 @@ export default function ApplyPage() {
       <h1>融資のかばんもちに申し込む</h1>
       <p>
         {PLANS.map((plan) => `${plan.name} ${priceLabel(plan.priceEx, plan.priceIn)}（${plan.summary}）`).join("。")}
-        。サービスの全体は<a href="/">ご案内ページ</a>をご覧ください。
+        。お支払いは銀行振込（{PROVIDER}からの請求書による前払い）のみです。サービスの全体は<a href="/">ご案内ページ</a>をご覧ください。
       </p>
       <ApplyForm />
     </section>

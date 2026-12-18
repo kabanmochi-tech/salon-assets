@@ -1,7 +1,6 @@
 import "server-only";
 import {
   isEntityType,
-  isPaymentMethod,
   isPlanId,
   planById,
   type EntityType,
@@ -60,7 +59,8 @@ export function parseApplication(input: unknown): { ok: true; value: Application
   if (!isEntityType(entityRaw)) errors.entityType = "個人か法人かを選択してください。";
 
   const payRaw = typeof body.paymentMethod === "string" ? body.paymentMethod : "";
-  if (!isPaymentMethod(payRaw)) errors.paymentMethod = "希望する支払方法を選択してください。";
+  const paymentMethod = payRaw === "" ? "bank" : payRaw;
+  if (paymentMethod !== "bank") errors.paymentMethod = "お支払いは銀行振込のみです。";
 
   let consultation: string | null = null;
   if (typeof body.consultation === "string" && body.consultation.trim() !== "") {
@@ -71,7 +71,7 @@ export function parseApplication(input: unknown): { ok: true; value: Application
 
   if (body.agree !== true) errors.agree = "特定商取引法に基づく表記、利用規約、プライバシーポリシーへの同意が必要です。";
 
-  if (Object.keys(errors).length > 0 || !plan || !name || !email || !lineName || !isEntityType(entityRaw) || !isPaymentMethod(payRaw)) {
+  if (Object.keys(errors).length > 0 || !plan || !name || !email || !lineName || !isEntityType(entityRaw) || paymentMethod !== "bank") {
     return { ok: false, errors };
   }
 
@@ -85,7 +85,7 @@ export function parseApplication(input: unknown): { ok: true; value: Application
       email,
       lineName,
       entityType: entityRaw,
-      paymentMethod: payRaw,
+      paymentMethod: "bank",
       consultation,
     },
   };

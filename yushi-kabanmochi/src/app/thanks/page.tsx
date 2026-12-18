@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import { openThanks } from "@/lib/keys";
-import { stripeUrlFor } from "@/lib/payment-link";
 import {
   DISCLAIMER,
   LINE_NAME,
   LINE_URL,
-  PAYMENT_LABEL,
   PROVIDER,
   SERVICE_NAME,
   SIGNATURE,
@@ -33,7 +31,6 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
   const { t } = await searchParams;
   const payload = t && t.length < 2000 ? await openThanks(t) : null;
   const plan = payload ? planById(payload.plan) : null;
-  const cardUrl = plan ? stripeUrlFor(plan.id) : null;
 
   return (
     <section className="wrap wrap-narrow">
@@ -55,29 +52,9 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
               <p>
                 {plan.name}　{priceLabel(plan.priceEx, plan.priceIn)}
                 <br />
-                ご希望：{PAYMENT_LABEL[payload.pay]}
+                お支払い：銀行振込（{PROVIDER}からの請求書による前払い）
               </p>
-              {cardUrl ? (
-                <>
-                  <p>
-                    クレジットカードでお支払いになる場合は、下のボタンから決済できます。銀行振込をご利用の場合は、確認のあと{PROVIDER}から請求書をお送りします（前払い）。ご入金の確認後に、ひな形をお渡しします。
-                  </p>
-                  <p>
-                    <a className="btn btn-navy" href={cardUrl}>
-                      クレジットカードで今すぐ決済する
-                    </a>
-                  </p>
-                </>
-              ) : (
-                <>
-                  <p>
-                    お支払いは銀行振込（前払い）が標準です。内容を確認のうえ、{PROVIDER}から請求書をお送りします。ご入金の確認後に、ひな形をお渡しします。
-                  </p>
-                  {payload.pay === "card" ? (
-                    <p>クレジットカード決済をご希望の旨を承りました。決済用のリンクは、確認のご連絡の際に個別にお送りします。</p>
-                  ) : null}
-                </>
-              )}
+              <p>内容を確認のうえ、{PROVIDER}から請求書をお送りします。ご入金の確認後に、ひな形をお渡しします。</p>
             </div>
             <h2>ご連絡の前に、分かればお知らせください</h2>
             <ol className="hearing">
