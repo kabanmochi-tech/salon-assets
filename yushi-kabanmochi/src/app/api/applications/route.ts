@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createApplication } from "@/lib/applications";
 import { allowStateChange, clientIp, contentTooLarge, rateLimit } from "@/lib/guard";
 import { sealThanks } from "@/lib/keys";
+import { notifyNewApplication } from "@/lib/notify";
 import { parseApplication } from "@/lib/validate";
 
 export const runtime = "nodejs";
@@ -47,9 +48,14 @@ export async function POST(request: Request) {
   }
 
   try {
-    const receipt = await createApplication(parsed.value);
+    const saved = await createApplication(parsed.value);
+    try {
+      await notifyNewApplication(saved);
+    } catch (error) {
+      console.error("apply notify failed", error instanceof Error ? error.name : "error");
+    }
     const token = await sealThanks({
-      no: receipt,
+      no: saved.receipt_no,
       plan: parsed.value.plan,
       pay: parsed.value.paymentMethod,
     });

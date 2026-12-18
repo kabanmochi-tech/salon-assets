@@ -145,7 +145,7 @@ export function ApplyForm() {
         {errors.lineName ? (
           <span className="error">{errors.lineName}</span>
         ) : (
-          <span className="help">公式LINE「かばんたろう」でお使いの表示名です。</span>
+          <span className="help">公式LINE「かばんもち【公式】」でお使いの表示名です。</span>
         )}
       </label>
 

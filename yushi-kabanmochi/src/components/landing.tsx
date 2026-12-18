@@ -1,7 +1,7 @@
 import { ApplyForm } from "@/components/apply-form";
 import { RecordVisuals } from "@/components/record-visuals";
 import { SampleSheets } from "@/components/sample-sheets";
-import { DISCLAIMER, LINE_ID, LINE_NAME, LINE_URL, NOTE_96_URL, PLAN_KINDS, PLANS, PROVIDER, priceLabel } from "@/lib/public";
+import { DISCLAIMER, LINE_NAME, LINE_URL, NOTE_96_URL, PLAN_KINDS, PLANS, PROVIDER, priceLabel } from "@/lib/public";
 
 const yen = new Intl.NumberFormat("ja-JP");
 
@@ -326,11 +326,11 @@ export function Landing() {
 
       <section className="wrap" id="diagnosis">
         <p className="kicker">公式LINE</p>
-        <h2>質問も、無料の目安も、かばんたろうへ。</h2>
+        <h2>質問も、無料の目安も、公式LINEへ。</h2>
         <aside className="line-card">
           <img
             src="/images/kaban-hero.webp"
-            alt="手を振り、グラフのボードを持つかばんのキャラクター、かばんたろう"
+            alt="手を振り、グラフのボードを持つかばんのキャラクター"
             width={800}
             height={800}
             loading="lazy"
@@ -338,7 +338,7 @@ export function Landing() {
           <div>
             <p className="bubble">
               公式LINE「{LINE_NAME}」でも質問・最新案内を受け取れます！
-              <span>{LINE_ID}　1対1のトークです。</span>
+              <span>1対1のトークです。</span>
             </p>
             <ul className="chip-row">
               <li>
@@ -417,7 +417,7 @@ export function Landing() {
                 銀行振込で申し込む（3分）
               </a>
               <a className="btn btn-line" href={LINE_URL}>
-                公式LINE「{LINE_NAME}」{LINE_ID}
+                公式LINE「{LINE_NAME}」
               </a>
             </div>
             <p className="fine">※{DISCLAIMER}</p>

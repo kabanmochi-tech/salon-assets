@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DISCLAIMER, LINE_ID, LINE_NAME, LINE_URL, PLANS, PROVIDER, priceLabel } from "@/lib/public";
+import { DISCLAIMER, LINE_NAME, LINE_URL, PLANS, PROVIDER, priceLabel } from "@/lib/public";
 
 export const metadata: Metadata = {
   title: "特定商取引法に基づく表記",
@@ -39,7 +39,7 @@ export default function TokushohoPage() {
           <div>
             <dt>開示の請求方法</dt>
             <dd>
-              公式LINE「{LINE_NAME}」（{LINE_ID}）へ「特定商取引法に基づく開示請求」とお送りください。本サイトの申込フォームからでも受け付けます。遅滞なく開示いたします。
+              公式LINE「{LINE_NAME}」へ「特定商取引法に基づく開示請求」とお送りください。本サイトの申込フォームからでも受け付けます。遅滞なく開示いたします。
               <br />
               <a href={LINE_URL}>公式LINEを開く</a>
             </dd>

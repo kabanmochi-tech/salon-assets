@@ -38,16 +38,18 @@ function uniqueViolation(error: unknown): boolean {
   return /unique|duplicate/i.test(message);
 }
 
-export async function createApplication(input: ApplicationInput): Promise<string> {
+export async function createApplication(input: ApplicationInput): Promise<ApplicationRow> {
   const id = randomUUID();
   for (let attempt = 0; attempt < 5; attempt += 1) {
     const receipt = receiptNo();
     try {
-      await sql(
+      const rows = await sql<ApplicationRow>(
         `insert into applications (
           id, receipt_no, plan, price_ex, price_in, applicant_name, email, line_name,
           entity_type, payment_method, consultation, status
-        ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'received')`,
+        ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'received')
+        returning id, receipt_no, plan, price_ex, price_in, applicant_name, email, line_name,
+          entity_type, payment_method, consultation, status, created_at`,
         [
           id,
           receipt,
@@ -62,7 +64,9 @@ export async function createApplication(input: ApplicationInput): Promise<string
           input.consultation,
         ],
       );
-      return receipt;
+      const row = rows[0];
+      if (!row) throw new Error("application insert returned no row");
+      return row;
     } catch (error) {
       if (uniqueViolation(error)) continue;
       throw error;

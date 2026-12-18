@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { LINE_ID, LINE_NAME, LINE_URL, SERVICE_NAME } from "@/lib/public";
+import { LINE_NAME, LINE_URL, SERVICE_NAME } from "@/lib/public";
 
 export const metadata: Metadata = {
   title: { absolute: "ビデオのかばんもち｜これから順次投稿" },
   description:
-    "ビデオのかばんもちは、これから順次投稿する動画の案内です。いまはまだ視聴できません。講座1は約2時間・49,000円予定（税込）。公開はnoteの有料記事で、お知らせは公式LINE「かばんたろう」です。",
+    "ビデオのかばんもちは、これから順次投稿する動画の案内です。いまはまだ視聴できません。講座1は約2時間・49,000円予定（税込）。公開はnoteの有料記事で、お知らせは公式LINE「かばんもち【公式】」です。",
 };
 
 const COURSE_ONE = [
@@ -124,13 +124,13 @@ export default function VideoPage() {
         各ビデオは、準備ができしだい note の有料記事として順次投稿します。ご購入いただいた方だけが、その記事にある限定の動画リンクから視聴できます。記事を買う前に、このページで本編を見ることはできません。
       </p>
       <p>
-        新しいビデオを出したときは、公式LINE「{LINE_NAME}」（{LINE_ID}）でお知らせします。
+        新しいビデオを出したときは、公式LINE「{LINE_NAME}」でお知らせします。
       </p>
 
       <aside className="line-card">
         <img
           src="/images/kaban-hero.webp"
-          alt="手を振り、グラフのボードを持つかばんのキャラクター、かばんたろう"
+          alt="手を振り、グラフのボードを持つかばんのキャラクター"
           width={800}
           height={800}
           loading="lazy"
@@ -139,7 +139,7 @@ export default function VideoPage() {
           <p className="bubble">
             公式LINE「{LINE_NAME}」で、ビデオの公開をお知らせします。
             <span>
-              {LINE_ID}　投稿の順番と価格が決まったときも、こちらでご案内します。
+              投稿の順番と価格が決まったときも、こちらでご案内します。
             </span>
           </p>
           <p className="hero-actions">

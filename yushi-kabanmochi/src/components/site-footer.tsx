@@ -1,4 +1,4 @@
-import { DISCLAIMER, LINE_ID, LINE_NAME, LINE_URL, PROVIDER, SERVICE_NAME, SIGNATURE } from "@/lib/public";
+import { DISCLAIMER, LINE_NAME, LINE_URL, PROVIDER, SERVICE_NAME, SIGNATURE } from "@/lib/public";
 
 export function SiteFooter() {
   return (
@@ -9,12 +9,12 @@ export function SiteFooter() {
         <div className="footer-line">
           <img
             src="/images/kaban-hero.webp"
-            alt="手を振り、グラフのボードを持つかばんのキャラクター、かばんたろう"
+            alt="手を振り、グラフのボードを持つかばんのキャラクター"
             width={800}
             height={800}
           />
           <p>
-            公式LINE「{LINE_NAME}」（{LINE_ID}）
+            公式LINE「{LINE_NAME}」
             <br />
             <a href={LINE_URL}>友だち追加</a>
           </p>
