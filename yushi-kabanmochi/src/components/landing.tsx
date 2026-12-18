@@ -1,4 +1,5 @@
 import { ApplyForm } from "@/components/apply-form";
+import { RecordVisuals } from "@/components/record-visuals";
 import { SampleSheets } from "@/components/sample-sheets";
 import { DISCLAIMER, LINE_ID, LINE_NAME, LINE_URL, NOTE_96_URL, PLAN_KINDS, PLANS, PROVIDER, priceLabel } from "@/lib/public";
 
@@ -67,7 +68,7 @@ export function Landing() {
                 </li>
                 <li>
                   <strong>約43%</strong>
-                  <span>CCR・元手回収 約2.3年</span>
+                  <span>アパート7棟のCCR・回収 約2.3年</span>
                 </li>
                 <li>
                   <strong>約7.5%</strong>
@@ -99,52 +100,8 @@ export function Landing() {
 
       <section className="wrap" id="record">
         <p className="kicker">かばんの実績</p>
-        <h2>アパート7棟を、数字の型でご相談してきました。</h2>
-        <div className="chart-grid">
-          <article className="chart-card">
-            <h3>借入 99.5% と 自己資金 約7.5%</h3>
-            <svg className="chart-svg" viewBox="0 0 640 78" role="img" aria-label="約3億735万円のアパート7棟に対し、借入約3億595万円、自己資金・諸経費約2,291万円">
-              <rect x="0" y="18" width="640" height="42" rx="21" fill="#c4a46a" />
-              <rect x="0" y="18" width="592" height="42" rx="21" fill="#12263a" />
-              <rect x="571" y="18" width="21" height="42" fill="#12263a" />
-              <text x="18" y="45" fill="#fff2df" fontSize="16" fontFamily="sans-serif">
-                借入 99.5%・約3億595万円
-              </text>
-            </svg>
-            <ul className="chart-legend">
-              <li>
-                <span className="swatch swatch-loan" aria-hidden="true" />
-                <span>借入 99.5%（約3億595万円）</span>
-              </li>
-              <li>
-                <span className="swatch swatch-equity" aria-hidden="true" />
-                <span>自己資金・諸経費 約7.5%（約2,291万円）</span>
-              </li>
-            </ul>
-            <p className="fine">アパート7棟・約3億735万円。棒の長さは、借入額と自己資金・諸経費の金額比です。</p>
-          </article>
-          <article className="chart-card">
-            <h3>CCR 約43% と 一般的な目安 20%</h3>
-            <svg className="chart-svg" viewBox="0 0 360 210" role="img" aria-label="一般的な目安のCCR20%に対し、かばんの実績はCCR約43%、元手回収約2.3年">
-              <line x1="28" y1="168" x2="340" y2="168" stroke="#e3d8c6" strokeWidth="2" />
-              <rect x="70" y="100" width="78" height="68" rx="10" fill="#c8bfb2" />
-              <rect x="210" y="22" width="78" height="146" rx="10" fill="#1d5c40" />
-              <text x="86" y="140" fill="#12263a" fontSize="18" fontFamily="sans-serif">
-                20%
-              </text>
-              <text x="222" y="100" fill="#fff2df" fontSize="18" fontFamily="sans-serif">
-                約43%
-              </text>
-              <text x="58" y="192" fill="#5c564c" fontSize="13" fontFamily="sans-serif">
-                一般的な目安
-              </text>
-              <text x="198" y="192" fill="#1d5c40" fontSize="13" fontFamily="sans-serif">
-                かばんの実績
-              </text>
-            </svg>
-            <p className="fine">かばんの実績は、元手の回収が約2.3年のペースです。同じ数字になるお約束ではありません。</p>
-          </article>
-        </div>
+        <h2>3年で1室から45室。満室想定家賃は年98万円から3,325万円。</h2>
+        <RecordVisuals />
         <div className="speech">
           <img src="/images/kabanmochi-icon.webp" alt="" width={480} height={480} />
           <p>
@@ -152,25 +109,7 @@ export function Landing() {
             <span>かばんもち</span>
           </p>
         </div>
-        <ul className="mini-stats">
-          <li>
-            <strong>45室</strong>
-            <span>保有している部屋。2024年から約2年。</span>
-          </li>
-          <li>
-            <strong>3,300万円</strong>
-            <span>満室時の家賃収入（年間）。</span>
-          </li>
-          <li>
-            <strong>8,400万円</strong>
-            <span>信用金庫3つでご承認いただいた合計。計5件。</span>
-          </li>
-          <li>
-            <strong>1,100万円</strong>
-            <span>日本政策金融公庫。運転資金2件。</span>
-          </li>
-        </ul>
-        <p className="fine">赤字の期に公庫から運転資金1,000万円、取引のなかった信用金庫へ土地と建物で6,800万円のご相談をし、いずれもご承認いただきました。※{DISCLAIMER}</p>
+        <p className="fine">赤字の期に公庫から運転資金1,000万円、取引のなかった信用金庫へ土地と建物で6,800万円のご相談をし、いずれもご承認いただきました。信用金庫3つで計5件・合計8,400万円、日本政策金融公庫の運転資金2件・合計1,100万円です。※{DISCLAIMER}</p>
       </section>
 
       <section className="wrap" id="worries">

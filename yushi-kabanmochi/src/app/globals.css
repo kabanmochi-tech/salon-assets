@@ -793,10 +793,29 @@ textarea { min-height: 8.5rem; resize: vertical; }
 .course-set { background: #e3f3ea; color: #1d5c40; }
 .course-later { background: #f3ead8; color: var(--navy); }
 .course-price {
-  margin: 0.45rem 0 0;
+  margin: 0.55rem 0 0;
   font-family: var(--mincho);
   font-size: 1.25rem;
 }
+.course-points {
+  margin: 0.55rem 0 0;
+  padding-left: 1.15rem;
+}
+.course-points li { margin: 0.35rem 0; }
+.result-list {
+  list-style: none;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+.result-list li {
+  background: #fff2df;
+  border-radius: 12px;
+  padding: 0.6rem 0.7rem;
+}
+.result-list strong { display: block; }
+.result-list span { display: block; margin-top: 0.1rem; }
 .footer-line {
   display: flex;
   gap: 0.75rem;
@@ -1000,6 +1019,110 @@ textarea { min-height: 8.5rem; resize: vertical; }
   .kind-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .sheet-grid { grid-template-columns: 1fr 1fr; }
   .sheet-spread { grid-template-columns: 1fr 1fr; }
+}
+
+.record-figures { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; min-width: 0; }
+.record-figures > .chart-card { min-width: 0; max-width: 100%; }
+.record-point {
+  margin: 0 0 0.8rem;
+  font-family: var(--mincho);
+  font-size: clamp(1.35rem, 4vw, 1.8rem);
+  line-height: 1.35;
+}
+.year-list, .hbar-list, .exit-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
+.year-list li, .hbar-list li { display: grid; gap: 0.25rem; min-width: 0; }
+.year-meta, .hbar-list li > span:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.55rem;
+  align-items: baseline;
+  min-width: 0;
+}
+.room-badge {
+  background: var(--navy);
+  color: #fff2df;
+  border-radius: 999px;
+  padding: 0.05rem 0.5rem;
+  font-size: 0.78rem;
+}
+.year-track {
+  display: block;
+  height: 14px;
+  background: #efe6d6;
+  border-radius: 999px;
+  overflow: hidden;
+  min-width: 0;
+}
+.year-bar { display: block; height: 100%; background: #12263a; border-radius: 999px; }
+.year-bar-goal { background: #1d5c40; }
+.year-bar-road { background: #8d7040; }
+.year-list b { font-weight: 700; }
+.port-cards { display: grid; gap: 0.7rem; margin-bottom: 0.8rem; }
+.port-card {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 0.8rem 0.85rem;
+  background: #fff;
+  min-width: 0;
+}
+.port-card h4, .pillar-grid h4, .chart-card h4 { margin: 0 0 0.45rem; font-size: 1.05rem; }
+.port-apt { border-top: 4px solid #12263a; }
+.port-house { border-top: 4px solid #8d7040; }
+.port-all { border-top: 4px solid #1d5c40; }
+.port-card dl { margin: 0; display: grid; gap: 0.35rem; }
+.port-card div { display: grid; gap: 0.05rem; }
+.port-card dt { color: var(--gold); font-size: 0.75rem; }
+.port-card dd { margin: 0; font-weight: 700; }
+.record-scroll {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  contain: inline-size;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+.record-table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 0.86rem; }
+.record-table caption {
+  caption-side: bottom;
+  text-align: left;
+  color: var(--muted);
+  font-size: 0.78rem;
+  padding: 0.55rem 0.7rem 0.7rem;
+}
+.record-table th[scope="row"] { white-space: nowrap; }
+.record-table th, .record-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.55rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+  line-break: strict;
+}
+.record-table thead th { background: #f8f3ea; }
+.pillar-grid { display: grid; gap: 0.7rem; margin-bottom: 0.9rem; }
+.pillar-grid section {
+  background: #fff2df;
+  border-radius: 16px;
+  padding: 0.8rem 0.85rem;
+  min-width: 0;
+}
+.pillar-grid p { margin: 0.25rem 0 0; }
+.hbar-list small { display: block; color: var(--muted); font-size: 0.78rem; }
+.exit-svg { margin-top: 0.4rem; }
+.exit-list { grid-template-columns: 1fr 1fr; margin-top: 0.6rem; }
+.exit-list li { background: #f7f3ea; border-radius: 12px; padding: 0.55rem 0.6rem; min-width: 0; }
+.exit-list strong, .exit-list span { display: block; }
+.exit-list span { font-size: 0.86rem; }
+.record-figures .disclaimer a { display: block; margin: 0.55rem 0; }
+.hbar-list + h4 { margin-top: 0.95rem; }
+#record { overflow-x: clip; }
+@media (min-width: 800px) {
+  .year-list li { grid-template-columns: 9.5rem minmax(0, 1fr) auto; align-items: center; gap: 0.6rem; }
+  .port-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pillar-grid { grid-template-columns: 1fr 1fr; }
+  .exit-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

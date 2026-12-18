@@ -5,6 +5,7 @@ export const LINE_URL = "https://line.me/R/ti/p/@372jxebi";
 export const LINE_ID = "@372jxebi";
 export const LINE_NAME = "かばんたろう";
 export const NOTE_96_URL = "https://note.com/kabanmochiooya/n/n7b0b53e23bee";
+export const NOTE_RECORD_URL = "https://note.com/kabanmochiooya/n/n7ad0a5e16d8f";
 export const DISCLAIMER =
   "本サービスは資料作成の支援・レビューであり、実際の融資可否・条件は各金融機関の審査で決まります。";
 

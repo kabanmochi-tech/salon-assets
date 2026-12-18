@@ -4,33 +4,43 @@ import { LINE_ID, LINE_NAME, LINE_URL, SERVICE_NAME } from "@/lib/public";
 export const metadata: Metadata = {
   title: { absolute: "ビデオのかばんもち｜これから順次投稿" },
   description:
-    "ビデオのかばんもちは、これから順次投稿する動画の案内です。いまはまだ視聴できません。講座1は約2時間・49,000円（税込）。公開はnoteの有料記事で、お知らせは公式LINE「かばんたろう」です。",
+    "ビデオのかばんもちは、これから順次投稿する動画の案内です。いまはまだ視聴できません。講座1は約2時間・49,000円予定（税込）。公開はnoteの有料記事で、お知らせは公式LINE「かばんたろう」です。",
 };
 
-const COURSES = [
+const COURSE_ONE = [
+  { id: "hire", text: "自走してくれる能力の高いパートさんの選定・雇用方法" },
   {
-    no: "1",
-    status: "価格確定",
-    statusClass: "course-set",
-    title: "パートさんの採用から、物件情報データベースの自動化まで",
-    body: "パートさんに物件情報を調べてもらうやり方までを、実践の流れでお伝えするビデオです。",
-    price: "約2時間／49,000円（税込）",
+    id: "db",
+    text: (
+      <>
+        物件情報検索自動化データベースの
+        <br />
+        作成方法
+      </>
+    ),
   },
   {
-    no: "2",
-    status: "価格未定・今後発表",
-    statusClass: "course-later",
-    title: "note起点のSNS連動仕組みづくり",
-    body: "noteの記事を起点に、SNSへつなぐ仕組みの作り方です。",
-    price: "価格未定・今後発表",
+    id: "flow",
+    text: "パートさんがデータベースを見て、物件確認・資料請求・資料格納・指値交渉までを行い、データベースを最新化してくれるようになるまで",
   },
   {
-    no: "3",
-    status: "価格未定・今後発表",
-    statusClass: "course-later",
-    title: "100名・1,000名集客のやり方",
-    body: "100名、そして1,000名まで人を集めるやり方です。",
-    price: "価格未定・今後発表",
+    id: "trust",
+    text: (
+      <>
+        継続的なパートさんとの
+        <br />
+        信頼関係の築き方
+      </>
+    ),
+  },
+] as const;
+
+const RESULTS = [
+  { title: "かばんもちセミナー", text: "100名集客目標のところ、150名達成。" },
+  { title: "盟友マッツンの100名達成セミナー", text: "裏方からサポート。" },
+  {
+    title: "1,000人規模のオンライン大型イベント（1,000人祭り）",
+    text: "12月末にほぼ確実。1,000名達成の見込みです。現在、総指揮官を担当中。",
   },
 ] as const;
 
@@ -55,28 +65,50 @@ export default function VideoPage() {
 
       <h2>公開予定の3講座</h2>
       <ol className="video-themes">
-        {COURSES.map((course) => (
-          <li className="video-theme" key={course.no}>
-            <span className="step-no">{course.no}</span>
-            <p className={`course-status ${course.statusClass}`}>{course.status}</p>
-            <h3>
-              講座{course.no}
-              <span>
-                {course.no === "3" ? (
-                  <>
-                    100名・1,000名集客の
-                    <br />
-                    やり方
-                  </>
-                ) : (
-                  course.title
-                )}
-              </span>
-            </h3>
-            <p>{course.body}</p>
-            <p className="course-price">{course.price}</p>
-          </li>
-        ))}
+        <li className="video-theme">
+          <span className="step-no">1</span>
+          <p className="course-status course-set">約2時間・49,000円予定（税込）</p>
+          <h3>
+            講座1
+            <span>自走パートさん採用 × 物件情報検索データベース自動化</span>
+          </h3>
+          <p>次の4つを、1本のビデオにまとめた実践講座です。</p>
+          <ol className="course-points">
+            {COURSE_ONE.map((item) => (
+              <li key={item.id}>{item.text}</li>
+            ))}
+          </ol>
+        </li>
+        <li className="video-theme">
+          <span className="step-no">2</span>
+          <p className="course-status course-later">料金未定</p>
+          <h3>
+            講座2
+            <span>SNS広報システム開発</span>
+          </h3>
+          <p>
+            1つのnoteを起点に、Threads、Instagram、YouTube、X、            オープンチャットなど、複数のソーシャルメディアのフォロワーを伸ばしていくための実践と方法のビデオです。
+          </p>
+        </li>
+        <li className="video-theme">
+          <span className="step-no">3</span>
+          <p className="course-status course-later">料金未定</p>
+          <h3>
+            講座3
+            <span>イベント集客方法</span>
+          </h3>
+          <p>
+            イベントチームを立ち上げ、どのような手法でイベントの全体像を設計し、タスク管理・実行・集客を行って目標を達成するか。そのやり方と実践手法を、ビデオで伝えます。
+          </p>
+          <ul className="result-list">
+            {RESULTS.map((item) => (
+              <li key={item.title}>
+                <strong>{item.title}</strong>
+                <span>{item.text}</span>
+              </li>
+            ))}
+          </ul>
+        </li>
       </ol>
 
       <h2>視聴のしかた</h2>
