@@ -1021,6 +1021,37 @@ textarea { min-height: 8.5rem; resize: vertical; }
   .sheet-spread { grid-template-columns: 1fr 1fr; }
 }
 
+.snap { display: grid; gap: 1rem; min-width: 0; }
+.snap-hero { display: grid; gap: 0.8rem; align-items: center; justify-items: center; min-width: 0; }
+.snap-hero img { width: 4.6rem; height: 4.6rem; border-radius: 50%; object-fit: cover; background: #fff2df; box-shadow: 0 0 0 4px #fff2df; }
+.snap-donut-wrap { display: grid; justify-items: center; gap: 0.35rem; min-width: 0; }
+.snap-donut { width: min(100%, 180px); height: auto; }
+.snap-eq { display: flex; flex-wrap: wrap; gap: 0.2rem 0.7rem; justify-content: center; margin: 0; }
+.snap-eq strong { font-family: var(--mincho); font-size: clamp(1.6rem, 6vw, 2.2rem); line-height: 1; }
+.snap-eq span { align-self: end; color: var(--muted); font-size: 0.82rem; }
+.snap-chip { margin: 0; background: var(--navy); color: #fff2df; border-radius: 999px; padding: 0.15rem 0.7rem; font-weight: 750; }
+.snap-kpis { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.snap-kpis li, .snap-strats article {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 0.75rem 0.8rem 0.85rem;
+  min-width: 0;
+}
+.snap-kpis svg, .snap-strats svg { width: 100%; height: auto; display: block; }
+.snap-kpis strong { display: block; font-family: var(--mincho); font-size: clamp(1.7rem, 6vw, 2.1rem); line-height: 1.1; }
+.snap-kpis span, .snap-kpis small, .snap-strats p { display: block; }
+.snap-kpis small { color: var(--muted); }
+.snap-growth { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+.snap-growth li { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto auto; gap: 0.4rem; align-items: center; min-width: 0; }
+.snap-title { margin: 0.4rem 0 0; font-size: 1.25rem; }
+.snap-strats { display: grid; gap: 0.7rem; }
+.snap-strats h4 { margin: 0.35rem 0 0.15rem; font-size: 1.05rem; }
+.snap-strats p { margin: 0; font-weight: 700; }
+.snap-strats ul { margin: 0.35rem 0 0; padding-left: 1.1rem; }
+.snap-map, .snap-stairs { width: 100%; height: auto; display: block; }
+.snap-gain { margin: 0; font-family: var(--mincho); font-size: clamp(1.8rem, 6vw, 2.4rem); color: #1d5c40; line-height: 1.1; }
+.snap-note { margin: 0; color: var(--muted); font-size: 0.75rem; line-height: 1.45; }
 .record-figures { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; min-width: 0; }
 .record-figures > .chart-card { min-width: 0; max-width: 100%; }
 .record-point {
@@ -1119,6 +1150,8 @@ textarea { min-height: 8.5rem; resize: vertical; }
 .hbar-list + h4 { margin-top: 0.95rem; }
 #record { overflow-x: clip; }
 @media (min-width: 800px) {
+  .snap-hero { grid-template-columns: auto 1fr; justify-items: start; }
+  .snap-kpis, .snap-strats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .year-list li { grid-template-columns: 9.5rem minmax(0, 1fr) auto; align-items: center; gap: 0.6rem; }
   .port-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .pillar-grid { grid-template-columns: 1fr 1fr; }

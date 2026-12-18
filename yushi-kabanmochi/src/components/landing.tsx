@@ -100,16 +100,8 @@ export function Landing() {
 
       <section className="wrap" id="record">
         <p className="kicker">かばんの実績</p>
-        <h2>3年で1室から45室。満室想定家賃は年98万円から3,325万円。</h2>
+        <h2>自己資金を抑えて、出口まで。</h2>
         <RecordVisuals />
-        <div className="speech">
-          <img src="/images/kabanmochi-icon.webp" alt="" width={480} height={480} />
-          <p>
-            感覚ではなく「銀行が見る数字の型」をそろえるのがカギです！
-            <span>かばんもち</span>
-          </p>
-        </div>
-        <p className="fine">赤字の期に公庫から運転資金1,000万円、取引のなかった信用金庫へ土地と建物で6,800万円のご相談をし、いずれもご承認いただきました。信用金庫3つで計5件・合計8,400万円、日本政策金融公庫の運転資金2件・合計1,100万円です。※{DISCLAIMER}</p>
       </section>
 
       <section className="wrap" id="worries">
