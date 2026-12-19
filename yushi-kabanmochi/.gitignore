@@ -6,3 +6,8 @@ node_modules/
 !.env.example
 *.log
 tsconfig.tsbuildinfo
+# Backups and exports hold personal data.
+backups/
+*.dump
+*.sql.gz
+*.csv

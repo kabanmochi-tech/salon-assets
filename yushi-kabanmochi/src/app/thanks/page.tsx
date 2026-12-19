@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CopyButton } from "@/components/copy-button";
 import { openThanks } from "@/lib/keys";
 import {
   DISCLAIMER,
@@ -27,10 +28,14 @@ const HEARING = [
   "ひな形を使うか、ご自身で作った資料を見てほしいか",
 ];
 
-export default async function ThanksPage({ searchParams }: { searchParams: Promise<{ t?: string }> }) {
-  const { t } = await searchParams;
+export default async function ThanksPage({ searchParams }: { searchParams: Promise<{ t?: string; dup?: string }> }) {
+  const { t, dup } = await searchParams;
   const payload = t && t.length < 2000 ? await openThanks(t) : null;
   const plan = payload ? planById(payload.plan) : null;
+  const lineMessage =
+    payload && plan
+      ? [`${SERVICE_NAME}に申し込みました。`, `受付番号：${payload.no}`, `プラン：${plan.name}`, "お名前："].join("\n")
+      : "";
 
   return (
     <section className="wrap wrap-narrow">
@@ -42,9 +47,29 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
         </p>
         {payload && plan ? (
           <>
+            {dup === "1" ? (
+              <p className="form-note" role="status">
+                少し前に同じメールアドレス・同じプランでお申込みをいただいているため、1件として受け付けています。受付番号は下記のとおりです。内容を変えたいときは、公式LINE「{LINE_NAME}」へ受付番号を添えてお知らせください。
+              </p>
+            ) : null}
             <div className="receipt">
               <span>受付番号</span>
               <strong>{payload.no}</strong>
+              <CopyButton text={payload.no} label="受付番号をコピー" className="btn btn-copy btn-copy-light" />
+            </div>
+            <p className="fine">この番号は、お問い合わせのときに使います。画面を閉じる前に、コピーするかスクリーンショットで控えてください。</p>
+            <div className="line-template">
+              <h2>公式LINEへ最初の一言を送る</h2>
+              <p>
+                下の文面をコピーして、公式LINE「{LINE_NAME}」に貼り付けて送ってください。お名前だけ書き足せば完了です。受付番号とLINEがつながり、ご連絡が早くなります。
+              </p>
+              <pre className="line-template-text">{lineMessage}</pre>
+              <div className="hero-actions">
+                <CopyButton text={lineMessage} label="LINE用の文面をコピー" className="btn btn-ghost btn-copy" />
+                <a className="btn btn-navy" href={LINE_URL} target="_blank" rel="noopener noreferrer">
+                  公式LINEを開く
+                </a>
+              </div>
             </div>
             <p>内容を確認のうえ、2営業日以内に、ご記入いただいたご連絡先へご連絡します。</p>
             <div className="pay-box">
