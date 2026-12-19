@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
-
-const ADMIN_URL = "https://yushi-kabanmochi.onrender.com/admin";
+import { appBaseUrl, webhookConfig } from "@/lib/env";
+import { postWithRetry, type PostResult } from "@/lib/http-retry";
 
 export type NotifyApplication = {
   id: string;
@@ -32,15 +32,8 @@ function createdAt(value: string | Date): string {
   return value instanceof Date ? value.toISOString() : value;
 }
 
-export async function notifyNewApplication(row: NotifyApplication): Promise<void> {
-  const url = process.env.APPLY_NOTIFY_WEBHOOK_URL?.trim() ?? "";
-  const secret = process.env.APPLY_NOTIFY_WEBHOOK_SECRET?.trim() ?? "";
-  if (!url || !secret) {
-    console.warn("apply notify webhook is not configured");
-    return;
-  }
-
-  const rawBody = JSON.stringify({
+export function webhookBody(row: NotifyApplication, meta: { redelivery: boolean }): string {
+  return JSON.stringify({
     event: "application.created",
     receipt_number: row.receipt_no,
     id: row.id,
@@ -58,25 +51,33 @@ export async function notifyNewApplication(row: NotifyApplication): Promise<void
     applicant_name: row.applicant_name,
     payment_method: row.payment_method,
     status: row.status,
-    admin_url: ADMIN_URL,
+    admin_url: `${appBaseUrl()}/admin`,
+    // True for an automatic or manual re-send: the receiver may already have this application.
+    redelivery: meta.redelivery,
   });
-  const t = Math.floor(Date.now() / 1000);
-  const v1 = webhookSignature(secret, rawBody, t);
+}
 
-  try {
-    const response = await fetch(url, {
-      method: "POST",
+/**
+ * Sends the "application.created" webhook, retrying transient failures.
+ * Resolves with the outcome and never throws; the caller stores it.
+ * Each attempt is signed afresh so the timestamp stays within the receiver's tolerance.
+ */
+export async function sendApplicationWebhook(
+  row: NotifyApplication,
+  meta: { redelivery: boolean } = { redelivery: false },
+): Promise<PostResult> {
+  const config = webhookConfig();
+  if (!config) return { ok: false, attempts: 0, status: null, error: "webhook_not_configured" };
+  const rawBody = webhookBody(row, meta);
+  return postWithRetry(config.url, () => {
+    const t = Math.floor(Date.now() / 1000);
+    return {
       headers: {
         "Content-Type": "application/json",
-        "X-Kabanmochi-Signature": `t=${t},v1=${v1}`,
+        "X-Kabanmochi-Signature": `t=${t},v1=${webhookSignature(config.secret, rawBody, t)}`,
+        "X-Kabanmochi-Delivery": row.id,
       },
       body: rawBody,
-      signal: AbortSignal.timeout(5000),
-    });
-    if (!response.ok) {
-      console.error("apply notify webhook failed", response.status);
-    }
-  } catch (error) {
-    console.error("apply notify webhook error", error instanceof Error ? error.name : "error");
-  }
+    };
+  });
 }

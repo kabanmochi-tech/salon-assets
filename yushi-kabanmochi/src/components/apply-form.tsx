@@ -6,6 +6,46 @@ import { DISCLAIMER, PLAN_KINDS, PLANS, PROVIDER, priceLabel } from "@/lib/publi
 
 type Errors = Partial<Record<string, string>>;
 
+// A draft survives an accidental reload but not the tab: sessionStorage, never localStorage.
+const DRAFT_KEY = "kabanmochi-apply-draft-v1";
+const DRAFT_TEXT = ["name", "email", "lineName", "consultation"] as const;
+const DRAFT_RADIO = ["plan", "planKind", "entityType"] as const;
+const SLOW_AFTER_MS = 6000;
+const GIVE_UP_AFTER_MS = 75000;
+
+type Draft = Partial<Record<(typeof DRAFT_TEXT)[number] | (typeof DRAFT_RADIO)[number], string>> & { key?: string };
+
+function readDraft(): Draft {
+  try {
+    const raw = window.sessionStorage.getItem(DRAFT_KEY);
+    const parsed = raw ? (JSON.parse(raw) as unknown) : null;
+    return parsed && typeof parsed === "object" ? (parsed as Draft) : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeDraft(draft: Draft) {
+  try {
+    window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+  } catch {
+    // private mode or full storage: the form still works without a draft
+  }
+}
+
+function clearDraft() {
+  try {
+    window.sessionStorage.removeItem(DRAFT_KEY);
+  } catch {
+    // nothing to clear
+  }
+}
+
+function newKey(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`.padEnd(24, "0");
+}
+
 export function ApplyForm() {
   const router = useRouter();
   const lock = useRef(false);
@@ -13,6 +53,60 @@ export function ApplyForm() {
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState("");
   const [pending, setPending] = useState(false);
+  const [slow, setSlow] = useState(false);
+  const [restored, setRestored] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  // One key per application: a retry after a timeout sends the same key, and the
+  // server answers with the first result instead of saving a second application.
+  const idempotencyKey = useRef("");
+
+  useEffect(() => {
+    const form = formRef.current;
+    const draft = readDraft();
+    idempotencyKey.current = draft.key && /^[A-Za-z0-9_-]{16,64}$/.test(draft.key) ? draft.key : newKey();
+    if (!form) return;
+    let any = false;
+    for (const name of DRAFT_TEXT) {
+      const value = draft[name];
+      const field = form.elements.namedItem(name);
+      if (typeof value === "string" && value !== "" && (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) {
+        field.value = value;
+        any = true;
+      }
+    }
+    for (const name of DRAFT_RADIO) {
+      const value = draft[name];
+      if (typeof value !== "string") continue;
+      for (const input of form.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`)) {
+        if (input.value === value) {
+          input.checked = true;
+          any = true;
+        }
+      }
+    }
+    setRestored(any);
+  }, []);
+
+  function saveDraft() {
+    const form = formRef.current;
+    if (!form) return;
+    const data = new FormData(form);
+    const draft: Draft = { key: idempotencyKey.current };
+    for (const name of [...DRAFT_TEXT, ...DRAFT_RADIO]) {
+      const value = data.get(name);
+      if (typeof value === "string" && value !== "") draft[name] = value.slice(0, 4000);
+    }
+    writeDraft(draft);
+  }
+
+  function discardDraft() {
+    clearDraft();
+    formRef.current?.reset();
+    idempotencyKey.current = newKey();
+    setRestored(false);
+    setErrors({});
+    setFormError("");
+  }
 
   useEffect(() => {
     const selectPlan = () => {
@@ -22,6 +116,7 @@ export function ApplyForm() {
       if (!plan) return;
       const input = document.querySelector<HTMLInputElement>(`input[name="plan"][value="${plan}"]`);
       if (input) input.checked = true;
+      saveDraft();
       if (hash.startsWith("#apply-")) document.getElementById("apply")?.scrollIntoView();
     };
     selectPlan();
@@ -48,13 +143,28 @@ export function ApplyForm() {
       consultation: form.get("consultation"),
       agree: form.get("agree") === "on",
       faxNumber: form.get("faxNumber"),
+      idempotencyKey: idempotencyKey.current,
+    };
+    saveDraft();
+    setSlow(false);
+    // The server may be waking from sleep: say so instead of looking frozen, and
+    // stop waiting after a while so the visitor is never stuck on a spinner.
+    const slowTimer = setTimeout(() => setSlow(true), SLOW_AFTER_MS);
+    const controller = new AbortController();
+    const giveUpTimer = setTimeout(() => controller.abort(), GIVE_UP_AFTER_MS);
+    const finish = () => {
+      clearTimeout(slowTimer);
+      clearTimeout(giveUpTimer);
+      setSlow(false);
     };
     try {
       const response = await fetch("/api/applications", {
         method: "POST",
         headers: { "content-type": "application/json", accept: "application/json" },
         body: JSON.stringify(payload),
+        signal: controller.signal,
       });
+      finish();
       const data = (await response.json().catch(() => null)) as {
         ok?: boolean;
         redirect?: string;
@@ -63,22 +173,35 @@ export function ApplyForm() {
       } | null;
       if (!response.ok || !data?.ok || !data.redirect) {
         setErrors(data?.errors ?? {});
-        setFormError(data?.message ?? "送信できませんでした。入力内容をご確認ください。");
+        setFormError(
+          data?.message ??
+            (response.status >= 500
+              ? "サーバーが混み合っています。入力内容はこの画面に残っています。少し待ってから、もう一度「同意して申し込む」を押してください。同じ内容が二重に登録されることはありません。"
+              : "送信できませんでした。入力内容をご確認ください。"),
+        );
         lock.current = false;
         setPending(false);
         requestAnimationFrame(() => alertRef.current?.focus());
         return;
       }
+      clearDraft();
+      idempotencyKey.current = newKey();
       router.push(data.redirect);
     } catch {
-      setFormError("通信できませんでした。時間をおいて再度お試しください。");
+      finish();
+      setFormError(
+        controller.signal.aborted
+          ? "サーバーの応答に時間がかかっています。入力内容はこの画面に残っています。もう一度「同意して申し込む」を押してください。同じ内容が二重に登録されることはありません。"
+          : "通信できませんでした。電波の状態を確認して、もう一度「同意して申し込む」を押してください。入力内容はこの画面に残っています。同じ内容が二重に登録されることはありません。",
+      );
       lock.current = false;
       setPending(false);
+      requestAnimationFrame(() => alertRef.current?.focus());
     }
   }
 
   return (
-    <form className="form" onSubmit={onSubmit} noValidate>
+    <form className="form" onSubmit={onSubmit} onChange={saveDraft} ref={formRef} noValidate aria-busy={pending}>
       <p className="kicker">お申込み</p>
       <h2>申込フォーム</h2>
       <p className="help">
@@ -87,6 +210,14 @@ export function ApplyForm() {
       {formError ? (
         <p className="form-alert" role="alert" tabIndex={-1} ref={alertRef}>
           {formError}
+        </p>
+      ) : null}
+      {restored ? (
+        <p className="form-note" role="status">
+          前回の入力内容を復元しました。{" "}
+          <button className="link-button" type="button" onClick={discardDraft}>
+            入力を消してやり直す
+          </button>
         </p>
       ) : null}
 
@@ -215,6 +346,13 @@ export function ApplyForm() {
       <button className="btn btn-navy btn-block" type="submit" disabled={pending}>
         {pending ? "送信しています…" : "同意して申し込む"}
       </button>
+      {pending ? (
+        <p className="form-note" role="status" aria-live="polite">
+          {slow
+            ? "サーバーを起こしています。最初の送信は1分ほどかかることがあります。画面を閉じずに、このままお待ちください。"
+            : "送信しています。画面を閉じずにお待ちください。"}
+        </p>
+      ) : null}
       <p className="disclaimer">※{DISCLAIMER}</p>
     </form>
   );
