@@ -19,7 +19,7 @@ export function SiteHeader() {
           </span>
         </a>
         <nav aria-label="主な項目">
-          <a href="/#service">サービス</a>
+          <a href="/#service">成果物</a>
           <a href="/#plans">プラン</a>
           <a href="/#flow">流れ</a>
           <a href="/#faq">質問</a>

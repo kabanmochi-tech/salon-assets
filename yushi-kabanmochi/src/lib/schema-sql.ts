@@ -1,6 +1,6 @@
 /** Bundled copy of migrations/0001_init.sql so Pages Functions can apply it without a filesystem.
  * D1 exec() splits on newlines, so each statement is stored on one line. */
-export const LATEST_MIGRATION = "0001_init.sql";
+export const LATEST_MIGRATION = "0002_rate_limits_index.sql";
 
 export const INIT_STATEMENTS = [
   "create table if not exists schema_migrations (name text primary key, applied_at text not null)",
@@ -15,6 +15,8 @@ export const INIT_STATEMENTS = [
   "create index if not exists application_events_kind_idx on application_events (kind, created_at desc)",
   "create table if not exists rate_limits (key text primary key, count integer not null, reset_at text not null)",
   "insert or ignore into schema_migrations (name, applied_at) values ('0001_init.sql', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))",
+  "create index if not exists rate_limits_reset_at_idx on rate_limits (reset_at)",
+  "insert or ignore into schema_migrations (name, applied_at) values ('0002_rate_limits_index.sql', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))",
 ];
 
 export const INIT_SQL = `${INIT_STATEMENTS.join(";\n")};`;

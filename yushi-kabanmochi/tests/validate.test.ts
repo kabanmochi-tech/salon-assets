@@ -11,7 +11,7 @@ describe("parseApplication", () => {
     expect(result.value.priceEx).toBe(29000);
     expect(result.value.priceIn).toBe(31900);
     expect(result.value.email).toBe("taro@example.com");
-    expect(result.value.consultation).toMatch(/^\[計画種別: 信金・信組に提出する運転資金の事業計画\]\n運転資金/);
+    expect(result.value.consultation).toMatch(/^\[計画種別: 信金・信組に持っていく運転資金の事業計画\]\n運転資金/);
   });
 
   it("prices the full set", () => {

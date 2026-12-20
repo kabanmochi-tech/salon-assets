@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { runAfterResponse } from "@/lib/background";
 import { sql } from "@/lib/db";
 import { appBaseUrl } from "@/lib/env";
 import { onCloudflare } from "@/lib/runtime";
@@ -132,7 +133,9 @@ export async function rateLimit(key: string, limit: number, windowMs: number): P
     );
     if ((buckets.rateSweepAt ?? 0) < Date.now() - 60 * 60 * 1000) {
       buckets.rateSweepAt = Date.now();
-      void sql("delete from rate_limits where reset_at < ?", [isoMsFromNow(-24 * 60 * 60 * 1000)]).catch(() => undefined);
+      runAfterResponse("rate-limit-sweep", async () => {
+        await sql("delete from rate_limits where reset_at < ?", [isoMsFromNow(-24 * 60 * 60 * 1000)]);
+      });
     }
     return Number(rows[0]?.count ?? 1) <= limit;
   } catch {

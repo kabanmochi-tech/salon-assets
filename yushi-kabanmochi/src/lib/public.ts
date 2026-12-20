@@ -7,51 +7,52 @@ export const LINE_ID = "@642nqlub";
 export const NOTE_96_URL = "https://note.com/kabanmochiooya/n/n7b0b53e23bee";
 export const NOTE_RECORD_URL = "https://note.com/kabanmochiooya/n/n7ad0a5e16d8f";
 export const DISCLAIMER =
-  "本サービスは資料作成の支援・レビューであり、実際の融資可否・条件は各金融機関の審査で決まります。";
+  "2026年12月時点の目安です。実際の融資可否・条件は審査で決まります。";
 
 export const PLANS = [
   {
     id: "pack",
     name: "事業計画パック",
-    summary: "事業計画の作成",
+    summary: "ライトプラン",
     priceEx: 29000,
     priceIn: 31900,
-    period: "ご記入済みの資料を受け取ってから10日",
-    review: "レビュー1回",
+    period: "必要資料の受領から10日以内",
+    review: "提出用の完成書類 2点",
     audience: "信用金庫・信用組合、日本政策金融公庫",
     forWhom:
-      "次の物件の購入・建築・リフォームや、事業を回すための資金など、1つの資金で相談したい方。創業前の方も対象です。",
-    materials: "3つのうち1つ。公庫の創業計画書と事業計画、信金・信組の運転資金、信金・信組の設備資金",
+      "1つの資金で相談したい方。創業前の方も対象です。3つのうち1つを選びます。",
+    materials: "3つのうち1つ。公庫の創業計画書と事業計画、信金・信組の設備資金、信金・信組の運転資金。提出用の完成書類は2点です。",
   },
   {
     id: "fullset",
     name: "新規開拓フルセット",
-    summary: "金融機関開拓の資料作成伴走",
+    summary: "プレミアムプラン",
     priceEx: 59000,
     priceIn: 64900,
-    period: "ご記入済みの資料を受け取ってから1か月",
-    review: "レビュー1回（想定問答の答え方も拝見します）",
+    period: "必要資料の受領から1か月以内",
+    review: "銀行開拓の書類一式 全6点",
     audience: "信用金庫・信用組合・地方銀行（初めてのご相談）",
-    forWhom: "まだ取引のない金融機関に初めてご相談し、取引を始めたい方。",
-    materials: "表紙、企業概要書、会社案内、決算の説明、所有物件と借入の一覧、5年の計画、想定問答ほか",
+    forWhom: "まだ取引のない金融機関へ、初めて持ち込む書類一式が必要な方。",
+    materials:
+      "全6点。法人概要書・会社紹介シート、決算書ハイライト、事業計画書・収支シミュレーション、所有物件・保有資産一覧、資金使途・返済原資サマリー、想定Q&A・持ち込みチェックリスト",
   },
 ] as const;
 
 export const PLAN_KINDS = [
   {
     id: "koko-startup",
-    title: "公庫に提出する創業計画書と事業計画",
+    title: "公庫の創業計画書と事業計画",
     when: "これから事業を始めるとき。日本政策金融公庫へ、創業計画書とその裏づけの事業計画を1セットで出します。",
   },
   {
-    id: "shinkin-working",
-    title: "信金・信組に提出する運転資金の事業計画",
-    when: "修繕、入居の促進、税金の支払いなど、事業を回す資金を信用金庫・信用組合に相談するとき。",
+    id: "shinkin-equipment",
+    title: "信金・信組に持っていく設備資金の事業計画",
+    when: "物件の購入、建築、リフォームなど、設備の資金を信用金庫・信用組合に相談するとき。",
   },
   {
-    id: "shinkin-equipment",
-    title: "信金・信組に提出する設備資金の事業計画",
-    when: "物件の購入、建築、リフォームなど、設備の資金を信用金庫・信用組合に相談するとき。",
+    id: "shinkin-working",
+    title: "信金・信組に持っていく運転資金の事業計画",
+    when: "修繕、入居の促進、税金の支払いなど、事業を回す資金を信用金庫・信用組合に相談するとき。",
   },
   {
     id: "undecided",
@@ -98,9 +99,13 @@ export const PAYMENT_LABEL: Record<PaymentMethod, string> = {
 
 /** Days or months from the day the filled-in materials arrive to the review due date. */
 export const REVIEW_TERM: Record<PlanId, { days?: number; months?: number; label: string }> = {
-  pack: { days: 10, label: "受領から10日" },
-  fullset: { months: 1, label: "受領から1か月" },
+  pack: { days: 10, label: "必要資料の受領から10日" },
+  fullset: { months: 1, label: "必要資料の受領から1か月" },
 };
+
+export function planDisplayName(id: PlanId): string {
+  return id === "pack" ? "ライトプラン（事業計画パック）" : "プレミアムプラン（新規開拓フルセット）";
+}
 
 export type DeliveryStatus = "pending" | "sent" | "failed" | "skipped";
 

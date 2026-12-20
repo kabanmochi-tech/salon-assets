@@ -8,7 +8,7 @@
     {
       "binding": "DB",
       "database_name": "yushi-kabanmochi",
-      "database_id": "00000000-0000-0000-0000-000000000001",
+      "database_id": "0152598f-ce3d-440d-9849-1eaf4ee5a55b",
       "migrations_dir": "migrations"
     }
   ]

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     default: SERVICE_NAME,
     template: `%s｜${SERVICE_NAME}`,
   },
-  description: `金融機関向け資料のひな形と、かばんのレビュー伴走。事業計画パックと新規開拓フルセット。提供：${PROVIDER}`,
+  description: `申し込むと、金融機関へそのまま持ち込める完成した融資書類が手に入る。ライトプランとプレミアムプラン。提供：${PROVIDER}`,
 };
 
 export const viewport: Viewport = {
