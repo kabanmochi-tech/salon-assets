@@ -3,6 +3,7 @@ export const PROVIDER = "SK Libra株式会社";
 export const SIGNATURE = "かばん";
 export const LINE_URL = "https://lin.ee/YVTPPq0";
 export const LINE_NAME = "かばんもち【公式】";
+export const LINE_ID = "@642nqlub";
 export const NOTE_96_URL = "https://note.com/kabanmochiooya/n/n7b0b53e23bee";
 export const NOTE_RECORD_URL = "https://note.com/kabanmochiooya/n/n7ad0a5e16d8f";
 export const DISCLAIMER =
@@ -93,6 +94,21 @@ export const ENTITY_LABEL: Record<EntityType, string> = {
 export const PAYMENT_LABEL: Record<PaymentMethod, string> = {
   bank: "銀行振込（請求書前払い）",
   card: "クレジットカード決済希望",
+};
+
+/** Days or months from the day the filled-in materials arrive to the review due date. */
+export const REVIEW_TERM: Record<PlanId, { days?: number; months?: number; label: string }> = {
+  pack: { days: 10, label: "受領から10日" },
+  fullset: { months: 1, label: "受領から1か月" },
+};
+
+export type DeliveryStatus = "pending" | "sent" | "failed" | "skipped";
+
+export const DELIVERY_LABEL: Record<DeliveryStatus, string> = {
+  pending: "送信待ち",
+  sent: "送信済",
+  failed: "失敗",
+  skipped: "未設定のため送信なし",
 };
 
 export const STATUSES: { id: AppStatus; label: string }[] = [

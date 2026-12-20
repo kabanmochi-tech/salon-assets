@@ -1,9 +1,10 @@
 import "server-only";
 import { randomBytes, randomUUID } from "node:crypto";
 import { sql } from "@/lib/db";
+import { parseYmd } from "@/lib/due";
 import { tokyoStamp } from "@/lib/format";
 import type { ApplicationInput } from "@/lib/validate";
-import { isAppStatus, type AppStatus } from "@/lib/public";
+import { isAppStatus, statusLabel, type AppStatus, type DeliveryStatus } from "@/lib/public";
 
 export type ApplicationRow = {
   id: string;
@@ -19,9 +20,45 @@ export type ApplicationRow = {
   consultation: string | null;
   status: AppStatus;
   created_at: string | Date;
+  admin_note: string | null;
+  /** Dates are "YYYY-MM-DD" text, so no time zone can shift them. */
+  invoice_sent_at: string | null;
+  paid_at: string | null;
+  materials_received_at: string | null;
+  /** NULL for applications received before delivery tracking existed. */
+  webhook_status: DeliveryStatus | null;
+  webhook_attempts: number;
+  webhook_last_http_status: number | null;
+  webhook_last_error: string | null;
+  webhook_last_attempt_at: string | Date | null;
+  webhook_notified_at: string | Date | null;
+  autoreply_status: DeliveryStatus | null;
+  autoreply_attempts: number;
+  autoreply_last_error: string | null;
+  autoreply_sent_at: string | Date | null;
 };
 
+const COLUMNS = `id, receipt_no, plan, price_ex, price_in, applicant_name, email, line_name,
+  entity_type, payment_method, consultation, status, created_at, admin_note,
+  to_char(invoice_sent_at, 'YYYY-MM-DD') as invoice_sent_at,
+  to_char(paid_at, 'YYYY-MM-DD') as paid_at,
+  to_char(materials_received_at, 'YYYY-MM-DD') as materials_received_at,
+  webhook_status, webhook_attempts, webhook_last_http_status, webhook_last_error,
+  webhook_last_attempt_at, webhook_notified_at,
+  autoreply_status, autoreply_attempts, autoreply_last_error, autoreply_sent_at`;
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+/** Automatic re-sends stop after this many webhook attempts; the manual button still works. */
+export const WEBHOOK_AUTO_ATTEMPTS = 12;
+export const AUTOREPLY_AUTO_ATTEMPTS = 6;
+/** The same email and plan again within this window is treated as the same application. */
+export const DUPLICATE_WINDOW_MINUTES = 5;
+
+export function isApplicationId(id: string): boolean {
+  return UUID.test(id);
+}
 
 function receiptNo(): string {
   const bytes = randomBytes(4);
@@ -38,7 +75,43 @@ function uniqueViolation(error: unknown): boolean {
   return /unique|duplicate/i.test(message);
 }
 
-export async function createApplication(input: ApplicationInput): Promise<ApplicationRow> {
+export function cleanIdempotencyKey(value: unknown): string | null {
+  return typeof value === "string" && /^[A-Za-z0-9_-]{16,64}$/.test(value) ? value : null;
+}
+
+async function byIdempotencyKey(key: string): Promise<ApplicationRow | null> {
+  const rows = await sql<ApplicationRow>(`select ${COLUMNS} from applications where idempotency_key = $1`, [key]);
+  return rows[0] ?? null;
+}
+
+export type CreateResult = {
+  row: ApplicationRow;
+  /** "retry": the same submission arrived again. "recent": same email and plan moments ago. */
+  duplicate: false | "retry" | "recent";
+};
+
+/**
+ * Saves an application exactly once.
+ * A repeated idempotency key (a retry after a timeout, a double tap) and a repeat of
+ * the same email and plan within a few minutes both return the first application
+ * instead of creating a second one.
+ */
+export async function createApplication(input: ApplicationInput, idempotencyKey: string | null = null): Promise<CreateResult> {
+  if (idempotencyKey) {
+    const existing = await byIdempotencyKey(idempotencyKey);
+    if (existing) return { row: existing, duplicate: "retry" };
+  }
+  const recent = await sql<ApplicationRow>(
+    `select ${COLUMNS} from applications
+     where email = $1 and plan = $2 and created_at > now() - ($3::double precision * interval '1 minute')
+     order by created_at desc limit 1`,
+    [input.email, input.plan, DUPLICATE_WINDOW_MINUTES],
+  );
+  if (recent[0]) {
+    await recordEvent(recent[0].id, "duplicate_suppressed", "同じメールアドレス・同じプランの再送信を1件にまとめました");
+    return { row: recent[0], duplicate: "recent" };
+  }
+
   const id = randomUUID();
   for (let attempt = 0; attempt < 5; attempt += 1) {
     const receipt = receiptNo();
@@ -46,10 +119,10 @@ export async function createApplication(input: ApplicationInput): Promise<Applic
       const rows = await sql<ApplicationRow>(
         `insert into applications (
           id, receipt_no, plan, price_ex, price_in, applicant_name, email, line_name,
-          entity_type, payment_method, consultation, status
-        ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'received')
-        returning id, receipt_no, plan, price_ex, price_in, applicant_name, email, line_name,
-          entity_type, payment_method, consultation, status, created_at`,
+          entity_type, payment_method, consultation, status, idempotency_key,
+          webhook_status, autoreply_status, delivery_claimed_at, updated_at
+        ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'received',$12,'pending','pending',now(),now())
+        returning ${COLUMNS}`,
         [
           id,
           receipt,
@@ -62,46 +135,261 @@ export async function createApplication(input: ApplicationInput): Promise<Applic
           input.entityType,
           input.paymentMethod,
           input.consultation,
+          idempotencyKey,
         ],
       );
       const row = rows[0];
       if (!row) throw new Error("application insert returned no row");
-      return row;
+      await recordEvent(row.id, "created", "申込を受け付けました");
+      return { row, duplicate: false };
     } catch (error) {
-      if (uniqueViolation(error)) continue;
-      throw error;
+      if (!uniqueViolation(error)) throw error;
+      // Either the receipt number collided, or the same submission won a race.
+      if (idempotencyKey) {
+        const existing = await byIdempotencyKey(idempotencyKey);
+        if (existing) return { row: existing, duplicate: "retry" };
+      }
     }
   }
   throw new Error("receipt number unavailable");
 }
 
-export async function listApplications(limit = 300): Promise<ApplicationRow[]> {
+export type ListFilter = {
+  q?: string;
+  status?: string;
+  /** Only applications whose owner notification or confirmation email needs a look. */
+  attention?: boolean;
+  limit?: number;
+};
+
+const ATTENTION = `(webhook_status = 'failed'
+  or autoreply_status = 'failed'
+  or (webhook_status = 'pending' and created_at < now() - interval '10 minutes'))`;
+
+export async function listApplications(filter: ListFilter = {}): Promise<ApplicationRow[]> {
+  const where: string[] = [];
+  const params: unknown[] = [];
+  const q = (filter.q ?? "").trim().slice(0, 100);
+  if (q !== "") {
+    params.push(`%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
+    const n = params.length;
+    where.push(
+      `(receipt_no ilike $${n} or applicant_name ilike $${n} or email ilike $${n} or line_name ilike $${n} or coalesce(admin_note, '') ilike $${n})`,
+    );
+  }
+  if (filter.status && isAppStatus(filter.status)) {
+    params.push(filter.status);
+    where.push(`status = $${params.length}`);
+  }
+  if (filter.attention) where.push(ATTENTION);
+  params.push(Math.min(Math.max(filter.limit ?? 300, 1), 20000));
   return sql<ApplicationRow>(
-    `select id, receipt_no, plan, price_ex, price_in, applicant_name, email, line_name,
-            entity_type, payment_method, consultation, status, created_at
-     from applications
+    `select ${COLUMNS} from applications
+     ${where.length ? `where ${where.join(" and ")}` : ""}
      order by created_at desc
-     limit $1`,
-    [limit],
+     limit $${params.length}`,
+    params,
   );
 }
 
-export async function applicationStats(): Promise<{ total: number; byStatus: Record<string, number> }> {
-  const totalRows = await sql<{ n: number | string }>("select count(*)::int as n from applications");
+export async function getApplication(id: string): Promise<ApplicationRow | null> {
+  if (!isApplicationId(id)) return null;
+  const rows = await sql<ApplicationRow>(`select ${COLUMNS} from applications where id = $1`, [id]);
+  return rows[0] ?? null;
+}
+
+export async function applicationStats(): Promise<{ total: number; attention: number; byStatus: Record<string, number> }> {
+  const totalRows = await sql<{ n: number | string; attention: number | string }>(
+    `select count(*)::int as n, (count(*) filter (where ${ATTENTION}))::int as attention from applications`,
+  );
   const statusRows = await sql<{ status: string; n: number | string }>(
     "select status, count(*)::int as n from applications group by status",
   );
   const byStatus: Record<string, number> = {};
   for (const row of statusRows) byStatus[row.status] = Number(row.n);
-  return { total: Number(totalRows[0]?.n ?? 0), byStatus };
+  return { total: Number(totalRows[0]?.n ?? 0), attention: Number(totalRows[0]?.attention ?? 0), byStatus };
 }
 
+// ---- audit log -------------------------------------------------------------
+
+export type EventRow = { id: number | string; application_id: string | null; kind: string; detail: string | null; created_at: string | Date };
+
+/** Appends to the audit log. A failure here must never break the action being logged. */
+export async function recordEvent(applicationId: string | null, kind: string, detail: string | null): Promise<void> {
+  try {
+    await sql("insert into application_events (application_id, kind, detail) values ($1, $2, $3)", [
+      applicationId,
+      kind.slice(0, 60),
+      detail ? detail.slice(0, 500) : null,
+    ]);
+  } catch (error) {
+    console.error(JSON.stringify({ evt: "audit_write_failed", kind, name: error instanceof Error ? error.name : "error" }));
+  }
+}
+
+export async function listEvents(applicationIds: string[], perApplication = 12): Promise<Map<string, EventRow[]>> {
+  const map = new Map<string, EventRow[]>();
+  if (applicationIds.length === 0) return map;
+  const rows = await sql<EventRow>(
+    `select id, application_id, kind, detail, created_at from application_events
+     where application_id = any($1::text[]) order by created_at desc, id desc`,
+    [applicationIds],
+  );
+  for (const row of rows) {
+    if (!row.application_id) continue;
+    const list = map.get(row.application_id) ?? [];
+    if (list.length < perApplication) list.push(row);
+    map.set(row.application_id, list);
+  }
+  return map;
+}
+
+// ---- admin edits -----------------------------------------------------------
+
+export type AdminPatch = {
+  status?: string;
+  adminNote?: string;
+  invoiceSentAt?: string;
+  paidAt?: string;
+  materialsReceivedAt?: string;
+};
+
+function dateOrNull(value: string | undefined): { ok: true; value: string | null } | { ok: false } {
+  const text = (value ?? "").trim();
+  if (text === "") return { ok: true, value: null };
+  const parsed = parseYmd(text);
+  return parsed ? { ok: true, value: parsed } : { ok: false };
+}
+
+/**
+ * Applies the admin form to one application and writes one audit row per changed field.
+ * Fields left out of the patch are not touched. Returns false for bad input or an unknown id.
+ */
+export async function updateApplicationAdmin(id: string, patch: AdminPatch): Promise<boolean> {
+  const before = await getApplication(id);
+  if (!before) return false;
+  const sets: string[] = [];
+  const params: unknown[] = [];
+  const changes: [string, string][] = [];
+  const set = (column: string, value: unknown, cast = "") => {
+    params.push(value);
+    sets.push(`${column} = $${params.length}${cast}`);
+  };
+
+  if (patch.status !== undefined) {
+    if (!isAppStatus(patch.status)) return false;
+    if (patch.status !== before.status) {
+      set("status", patch.status);
+      changes.push(["status_changed", `${statusLabel(before.status)} → ${statusLabel(patch.status)}`]);
+    }
+  }
+  if (patch.adminNote !== undefined) {
+    const note = patch.adminNote.replace(/\r\n/g, "\n").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim();
+    if (note.length > 4000) return false;
+    const next = note === "" ? null : note;
+    if (next !== (before.admin_note ?? null)) {
+      set("admin_note", next);
+      changes.push(["note_saved", next ? `内部メモを保存（${next.length}文字）` : "内部メモを消去"]);
+    }
+  }
+  const dates: [keyof AdminPatch, string, string, string | null][] = [
+    ["invoiceSentAt", "invoice_sent_at", "請求書送付日", before.invoice_sent_at],
+    ["paidAt", "paid_at", "入金確認日", before.paid_at],
+    ["materialsReceivedAt", "materials_received_at", "資料受領日", before.materials_received_at],
+  ];
+  for (const [key, column, label, current] of dates) {
+    if (patch[key] === undefined) continue;
+    const parsed = dateOrNull(patch[key]);
+    if (!parsed.ok) return false;
+    if (parsed.value !== (current ?? null)) {
+      set(column, parsed.value, "::date");
+      changes.push(["date_changed", `${label}: ${current ?? "未入力"} → ${parsed.value ?? "未入力"}`]);
+    }
+  }
+  if (sets.length === 0) return true;
+  params.push(id);
+  const rows = await sql<{ id: string }>(
+    `update applications set ${sets.join(", ")}, updated_at = now() where id = $${params.length} returning id`,
+    params,
+  );
+  if (rows.length === 0) return false;
+  for (const [kind, detail] of changes) await recordEvent(id, kind, detail);
+  return true;
+}
+
+/** Kept for callers that only change the status. */
 export async function updateApplicationStatus(id: string, status: string): Promise<boolean> {
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return false;
-  if (!isAppStatus(status)) return false;
-  const rows = await sql<{ id: string }>("update applications set status = $1 where id = $2 returning id", [
-    status,
-    id,
-  ]);
-  return rows.length > 0;
+  return updateApplicationAdmin(id, { status });
+}
+
+// ---- delivery results ------------------------------------------------------
+
+export async function saveWebhookResult(
+  id: string,
+  result: { ok: boolean; attempts: number; status: number | null; error: string | null },
+): Promise<void> {
+  await sql(
+    `update applications set
+       webhook_status = $2,
+       webhook_attempts = webhook_attempts + $3,
+       webhook_last_http_status = $4,
+       webhook_last_error = $5,
+       webhook_last_attempt_at = now(),
+       webhook_notified_at = case when $2 = 'sent' then now() else webhook_notified_at end,
+       delivery_claimed_at = now()
+     where id = $1`,
+    [id, result.ok ? "sent" : "failed", Math.max(result.attempts, 1), result.status, result.ok ? null : result.error],
+  );
+}
+
+export async function saveAutoreplyResult(
+  id: string,
+  result: { ok: boolean; skipped: boolean; attempts: number; error: string | null },
+): Promise<void> {
+  const status: DeliveryStatus = result.ok ? "sent" : result.skipped ? "skipped" : "failed";
+  await sql(
+    `update applications set
+       autoreply_status = $2,
+       autoreply_attempts = autoreply_attempts + $3,
+       autoreply_last_error = $4,
+       autoreply_last_attempt_at = now(),
+       autoreply_sent_at = case when $2 = 'sent' then now() else autoreply_sent_at end,
+       delivery_claimed_at = now()
+     where id = $1`,
+    [id, status, result.attempts, result.ok ? null : result.error],
+  );
+}
+
+const UNDELIVERED = `(
+  (webhook_status in ('pending', 'failed') and webhook_attempts < ${WEBHOOK_AUTO_ATTEMPTS})
+  or (autoreply_status in ('pending', 'failed') and autoreply_attempts < ${AUTOREPLY_AUTO_ATTEMPTS})
+)`;
+
+/**
+ * Atomically takes a few applications whose notification or confirmation is still
+ * outstanding and has not been tried in the last few minutes. Two sweeps running at
+ * once never take the same row.
+ */
+export async function claimUndelivered(limit = 5): Promise<ApplicationRow[]> {
+  return sql<ApplicationRow>(
+    `update applications set delivery_claimed_at = now()
+     where id in (
+       select id from applications
+       where ${UNDELIVERED}
+         and coalesce(delivery_claimed_at, created_at) < now() - interval '4 minutes'
+       order by created_at
+       limit $1
+     )
+     returning ${COLUMNS}`,
+    [limit],
+  );
+}
+
+/** Owner notifications still not delivered a quarter of an hour after the application. */
+export async function notifyBacklogCount(): Promise<number> {
+  const rows = await sql<{ n: number | string }>(
+    `select count(*)::int as n from applications
+     where webhook_status in ('pending', 'failed') and created_at < now() - interval '15 minutes'`,
+  );
+  return Number(rows[0]?.n ?? 0);
 }
