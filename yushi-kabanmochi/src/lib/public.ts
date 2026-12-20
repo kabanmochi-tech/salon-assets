@@ -16,7 +16,7 @@ export const PLANS = [
     summary: "ライトプラン",
     priceEx: 29000,
     priceIn: 31900,
-    period: "ご入金の確認から10日",
+    period: "必要資料の受領から10日以内",
     review: "提出用の完成書類 2点",
     audience: "信用金庫・信用組合、日本政策金融公庫",
     forWhom:
@@ -29,7 +29,7 @@ export const PLANS = [
     summary: "プレミアムプラン",
     priceEx: 59000,
     priceIn: 64900,
-    period: "ご入金の確認から1か月",
+    period: "必要資料の受領から1か月以内",
     review: "銀行開拓の書類一式 全6点",
     audience: "信用金庫・信用組合・地方銀行（初めてのご相談）",
     forWhom: "まだ取引のない金融機関へ、初めて持ち込む書類一式が必要な方。",
@@ -99,8 +99,8 @@ export const PAYMENT_LABEL: Record<PaymentMethod, string> = {
 
 /** Days or months from the day the filled-in materials arrive to the review due date. */
 export const REVIEW_TERM: Record<PlanId, { days?: number; months?: number; label: string }> = {
-  pack: { days: 10, label: "受領から10日" },
-  fullset: { months: 1, label: "受領から1か月" },
+  pack: { days: 10, label: "必要資料の受領から10日" },
+  fullset: { months: 1, label: "必要資料の受領から1か月" },
 };
 
 export function planDisplayName(id: PlanId): string {

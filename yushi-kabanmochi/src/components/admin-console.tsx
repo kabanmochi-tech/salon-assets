@@ -57,13 +57,13 @@ function deliveryLabel(status: DeliveryStatus | null): string {
 function DueLine({ row }: { row: ApplicationRow }) {
   const due = reviewDueDate(row.plan, row.materials_received_at);
   const term = REVIEW_TERM[row.plan]?.label ?? "";
-  if (!due) return <p className="fine">レビュー納期目安：資料受領日を入れると自動で計算します（{term}）。</p>;
-  if (row.status === "done") return <p className="fine">レビュー納期目安：{formatYmd(due)}（完了済）</p>;
+  if (!due) return <p className="fine">書類作成納期目安：資料受領日を入れると自動で計算します（{term}）。</p>;
+  if (row.status === "done") return <p className="fine">書類作成納期目安：{formatYmd(due)}（完了済）</p>;
   const left = daysUntil(due);
   const text = left > 0 ? `あと${left}日` : left === 0 ? "本日が期限" : `${-left}日超過`;
   return (
     <p className={left < 0 ? "due due-over" : left <= 3 ? "due due-soon" : "due"}>
-      レビュー納期目安：<strong>{formatYmd(due)}</strong>（{text}／{term}）
+      書類作成納期目安：<strong>{formatYmd(due)}</strong>（{text}／{term}）
     </p>
   );
 }

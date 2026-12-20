@@ -41,11 +41,14 @@ export async function postWithRetry(
         headers: init.headers,
         body: init.body,
         signal: controller.signal,
-        redirect: "error",
+        redirect: "manual",
       });
       status = response.status;
       // Drain so the socket is released; the body is never needed.
       await response.arrayBuffer().catch(() => undefined);
+      if ((status >= 300 && status < 400) || response.type === "opaqueredirect") {
+        return { ok: false, attempts: attempt, status, error: "redirect_refused" };
+      }
       if (response.ok) return { ok: true, attempts: attempt, status, error: null };
       error = `http_${response.status}`;
       if (!retryable(response.status)) return { ok: false, attempts: attempt, status, error };

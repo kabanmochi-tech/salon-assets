@@ -32,6 +32,12 @@ export function requiresRealDatabase(): boolean {
 
 async function ensureD1Schema(db: D1Like): Promise<void> {
   ensured.d1SchemaReady ??= (async () => {
+    try {
+      const applied = await db.prepare("select name from schema_migrations where name = ?").bind(LATEST_MIGRATION).all<{ name: string }>();
+      if ((applied.results ?? []).length > 0) return;
+    } catch {
+      // Fresh D1 has no schema_migrations table yet.
+    }
     for (const statement of INIT_STATEMENTS) {
       await db.prepare(statement).run();
     }
