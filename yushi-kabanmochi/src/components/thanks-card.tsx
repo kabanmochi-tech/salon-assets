@@ -22,7 +22,7 @@ const HEARING = [
   "ご希望のプラン",
   "相談したい資金（設備資金：物件の購入・建築・リフォーム／運転資金／公庫の創業計画書）と、おおよその金額",
   "相談先の金融機関が決まっていれば、その名前",
-  "ひな形を使うか、ご自身で作った資料を見てほしいか",
+  "ライトプランなら、3つのうちどれを作るか",
 ];
 
 type Payload = { no: string; plan: PlanId; pay: PaymentMethod };
@@ -103,7 +103,7 @@ export function ThanksCard() {
                 <br />
                 お支払い：銀行振込（{PROVIDER}からの請求書による前払い）
               </p>
-              <p>内容を確認のうえ、{PROVIDER}から請求書をお送りします。ご入金の確認後に、ひな形をお渡しします。</p>
+              <p>内容を確認のうえ、{PROVIDER}から請求書をお送りします。ご入金の確認後に、完成した融資書類をお渡しします。</p>
             </div>
             <h2>ご連絡の前に、分かればお知らせください</h2>
             <ol className="hearing">
@@ -133,7 +133,7 @@ export function ThanksCard() {
             </p>
           </div>
         </aside>
-        <p className="fine">マイナンバー、口座番号、身分証など、レビューに要らない情報は送らないでください。</p>
+        <p className="fine">マイナンバー、口座番号、身分証など、書類づくりに要らない情報は送らないでください。</p>
         <p className="disclaimer">※{DISCLAIMER}</p>
         <p className="sig">
           {SERVICE_NAME}　{SIGNATURE}

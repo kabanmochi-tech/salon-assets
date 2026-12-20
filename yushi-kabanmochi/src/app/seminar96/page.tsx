@@ -216,7 +216,7 @@ export default function Seminar96Page() {
       </section>
 
       <section className="wrap s96-more">
-        <p>資料の作り方を、ひな形とレビューで進めるときは、{SERVICE_NAME}へ。</p>
+        <p>金融機関へ持ち込む完成した融資書類が必要なときは、{SERVICE_NAME}へ。</p>
         <p>
           <a href="/">{SERVICE_NAME}を見る</a>
         </p>

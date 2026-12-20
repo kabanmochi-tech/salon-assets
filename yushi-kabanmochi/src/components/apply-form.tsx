@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { DISCLAIMER, PLAN_KINDS, PLANS, PROVIDER, priceLabel } from "@/lib/public";
+import { LIGHT_PLAN_FULL, PREMIUM_DOC_COUNT, PREMIUM_PLAN_FULL } from "@/lib/deliverables";
+import { DISCLAIMER, PLAN_KINDS, PLANS, PROVIDER, planDisplayName, priceLabel } from "@/lib/public";
 
 type Errors = Partial<Record<string, string>>;
 
@@ -55,6 +56,7 @@ export function ApplyForm() {
   const [pending, setPending] = useState(false);
   const [slow, setSlow] = useState(false);
   const [restored, setRestored] = useState(false);
+  const [plan, setPlan] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
   // One key per application: a retry after a timeout sends the same key, and the
   // server answers with the first result instead of saving a second application.
@@ -81,6 +83,7 @@ export function ApplyForm() {
         if (input.value === value) {
           input.checked = true;
           any = true;
+          if (name === "plan") setPlan(value);
         }
       }
     }
@@ -97,12 +100,15 @@ export function ApplyForm() {
       if (typeof value === "string" && value !== "") draft[name] = value.slice(0, 4000);
     }
     writeDraft(draft);
+    const selected = data.get("plan");
+    if (typeof selected === "string") setPlan(selected);
   }
 
   function discardDraft() {
     clearDraft();
     formRef.current?.reset();
     idempotencyKey.current = newKey();
+    setPlan("");
     setRestored(false);
     setErrors({});
     setFormError("");
@@ -115,7 +121,10 @@ export function ApplyForm() {
       const plan = hash === "#apply-pack" || query === "pack" ? "pack" : hash === "#apply-fullset" || query === "fullset" ? "fullset" : null;
       if (!plan) return;
       const input = document.querySelector<HTMLInputElement>(`input[name="plan"][value="${plan}"]`);
-      if (input) input.checked = true;
+      if (input) {
+        input.checked = true;
+        setPlan(plan);
+      }
       saveDraft();
       if (hash.startsWith("#apply-")) document.getElementById("apply")?.scrollIntoView();
     };
@@ -228,9 +237,10 @@ export function ApplyForm() {
             <label className="choice" key={plan.id}>
               <input type="radio" name="plan" value={plan.id} required />
               <span>
-                <strong>{plan.name}</strong>
+                <strong>{planDisplayName(plan.id)}</strong>
                 <small>
-                  {plan.summary}　{priceLabel(plan.priceEx, plan.priceIn)}
+                  {plan.id === "pack" ? "3つから1つ　提出用の完成書類 2点" : `銀行開拓の書類一式 全${PREMIUM_DOC_COUNT}点`}
+                  　{priceLabel(plan.priceEx, plan.priceIn)}
                 </small>
               </span>
             </label>
@@ -240,12 +250,14 @@ export function ApplyForm() {
       </fieldset>
 
       <fieldset>
-        <legend>作成したい事業計画の種類（1つ）</legend>
+        <legend>{plan === "fullset" ? "近い資金の種類" : "ライトプランで作る書類（3つから1つ）"}</legend>
         <p className="help">
-          事業計画パックは、次の3つのうちどれか1つを作ります。新規開拓フルセットの方は、近いものか「未定・相談したい」を選んでください。
+          {plan === "fullset"
+            ? `${PREMIUM_PLAN_FULL}は全${PREMIUM_DOC_COUNT}点の書類一式です。近い資金か「未定・相談したい」を選んでください。`
+            : `${LIGHT_PLAN_FULL}は、次の3つのうちどれか1つを選び、提出用の完成書類2点を作ります。`}
         </p>
         <div className="choices">
-          {PLAN_KINDS.map((kind) => (
+          {PLAN_KINDS.filter((kind) => plan === "fullset" || kind.id !== "undecided").map((kind) => (
             <label className="choice" key={kind.id}>
               <input type="radio" name="planKind" value={kind.id} required />
               <span>
@@ -310,12 +322,12 @@ export function ApplyForm() {
         <textarea
           name="consultation"
           maxLength={4000}
-          placeholder="相談したい資金（物件の購入・建築・リフォーム、運転資金、公庫の創業計画書）、おおよその金額、相談先が決まっていればその名前、ひな形を使うか自作の資料を見てほしいか。"
+          placeholder="相談したい資金（物件の購入・建築・リフォーム、運転資金、公庫の創業計画書）、おおよその金額、相談先が決まっていればその名前。"
         />
         {errors.consultation ? (
           <span className="error">{errors.consultation}</span>
         ) : (
-          <span className="help">マイナンバー、口座番号、身分証の画像は送らないでください。レビューには不要です。</span>
+          <span className="help">マイナンバー、口座番号、身分証の画像は送らないでください。書類づくりには不要です。</span>
         )}
       </label>
 
