@@ -1,6 +1,7 @@
-import "server-only";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { sql } from "@/lib/db";
+import { envValue } from "@/lib/runtime";
+import { nowIso } from "@/lib/time";
 import { isPaymentMethod, isPlanId, type PaymentMethod, type PlanId } from "@/lib/public";
 
 type KeyName = "thanks_signing_key" | "admin_session_key";
@@ -10,17 +11,18 @@ async function keyFor(name: KeyName): Promise<string> {
   const cache = (memory.appKeys ??= {});
   const cached = cache[name];
   if (cached) return cached;
-  const existing = await sql<{ value: string }>("select value from app_settings where key = $1", [name]);
+  const existing = await sql<{ value: string }>("select value from app_settings where key = ?", [name]);
   if (existing[0]?.value) {
     cache[name] = existing[0].value;
     return existing[0].value;
   }
   const created = randomBytes(32).toString("base64url");
-  await sql("insert into app_settings (key, value) values ($1, $2) on conflict (key) do nothing", [
+  await sql("insert into app_settings (key, value, updated_at) values (?, ?, ?) on conflict (key) do nothing", [
     name,
     created,
+    nowIso(),
   ]);
-  const stored = await sql<{ value: string }>("select value from app_settings where key = $1", [name]);
+  const stored = await sql<{ value: string }>("select value from app_settings where key = ?", [name]);
   const value = stored[0]?.value;
   if (!value) throw new Error("signing key unavailable");
   cache[name] = value;
@@ -102,11 +104,11 @@ export async function adminSessionValid(token: string | undefined | null): Promi
 }
 
 export function adminPasswordConfigured(): boolean {
-  return (process.env.KABANMOCHI_ADMIN_PASSWORD ?? "").trim() !== "";
+  return envValue("KABANMOCHI_ADMIN_PASSWORD").trim() !== "";
 }
 
 export function adminPasswordMatches(input: string): boolean {
-  const expected = process.env.KABANMOCHI_ADMIN_PASSWORD ?? "";
+  const expected = envValue("KABANMOCHI_ADMIN_PASSWORD");
   if (expected === "") return false;
   const given = Buffer.from(input);
   const target = Buffer.from(expected);

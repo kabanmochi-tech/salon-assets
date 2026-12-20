@@ -1,11 +1,4 @@
-import "server-only";
-import { cookies } from "next/headers";
 import { adminCookieName, adminSessionValid } from "@/lib/keys";
-
-export async function isAdmin(): Promise<boolean> {
-  const jar = await cookies();
-  return adminSessionValid(jar.get(adminCookieName())?.value);
-}
 
 export function cookieFromRequest(request: Request): string | null {
   const header = request.headers.get("cookie");
@@ -16,4 +9,8 @@ export function cookieFromRequest(request: Request): string | null {
     if (key === name) return decodeURIComponent(rest.join("="));
   }
   return null;
+}
+
+export async function isAdminRequest(request: Request): Promise<boolean> {
+  return adminSessionValid(cookieFromRequest(request));
 }

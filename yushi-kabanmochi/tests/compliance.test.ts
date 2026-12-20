@@ -18,8 +18,8 @@ const BANNED: { label: string; pattern: RegExp }[] = [
 ];
 
 const ROOT = process.cwd();
-const SCAN_DIRS = ["src", "public", "migrations", "scripts", "docs", "tests"];
-const SCAN_FILES = ["README.md", "package.json", "next.config.ts", ".env.example"];
+const SCAN_DIRS = ["src", "public", "migrations", "scripts", "docs", "tests", "functions"];
+const SCAN_FILES = ["README.md", "package.json", "next.config.ts", ".env.example", "wrangler.jsonc"];
 const TEXT = /\.(tsx?|mjs|js|jsx|css|sql|md|json|svg|html|txt|ya?ml|sh|example)$/i;
 
 function walk(dir: string): string[] {
@@ -73,7 +73,9 @@ describe("compliance: banned words and the retired LINE account", () => {
   });
 
   it("finds none in the built pages, when a build is present", () => {
-    const built = walk(join(ROOT, ".next", "server", "app")).filter((file) => /\.(html|rsc|body|meta)$/.test(file));
+    const built = [...walk(join(ROOT, "out")), ...walk(join(ROOT, ".next", "server", "app"))].filter((file) =>
+      /\.(html|rsc|body|meta|txt|js)$/.test(file),
+    );
     const found = built.flatMap((file) => findings(relative(ROOT, file), readFileSync(file, "utf8")));
     expect(found).toEqual([]);
   });

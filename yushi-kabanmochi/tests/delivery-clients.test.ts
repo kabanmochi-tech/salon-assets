@@ -102,7 +102,7 @@ describe("sendApplicationWebhook", () => {
     const calls = mockFetch(() => 200);
     await sendApplicationWebhook(row, { redelivery: true });
     const body = JSON.parse(calls[0]!.body);
-    expect(body.admin_url).toBe("https://yushi-kabanmochi.onrender.com/admin");
+    expect(body.admin_url).toBe("https://yushi-kabanmochi.pages.dev/admin");
     expect(body.redelivery).toBe(true);
   });
 });

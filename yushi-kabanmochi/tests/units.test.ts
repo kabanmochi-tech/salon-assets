@@ -182,6 +182,13 @@ describe("requiresRealDatabase (no silent in-memory fallback)", () => {
     expect(requiresRealDatabase()).toBe(true);
   });
 
+  it("is on for Cloudflare Pages, where a missing D1 binding must not fall back to memory", async () => {
+    const { runWithEnv } = await import("@/lib/runtime");
+    await runWithEnv({ CF_PAGES: "1" }, undefined, () => {
+      expect(requiresRealDatabase()).toBe(true);
+    });
+  });
+
   it("stays off while the site is being built", () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("RENDER", "true");

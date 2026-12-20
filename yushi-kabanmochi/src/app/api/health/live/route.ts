@@ -1,11 +1,8 @@
-import { NextResponse } from "next/server";
+import { json } from "@/lib/guard";
 
-export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// Liveness only: answers as soon as the server is up, without touching the database.
-// Use this path for the host's health check, so a database outage does not also
-// take the static pages offline. /api/health is the full check.
+// Liveness only: answers as soon as the Function is up, without touching the database.
 export function GET() {
-  return NextResponse.json({ ok: true }, { headers: { "cache-control": "no-store" } });
+  return json({ ok: true }, 200, { "cache-control": "no-store" });
 }

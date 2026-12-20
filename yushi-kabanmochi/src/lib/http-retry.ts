@@ -32,13 +32,15 @@ export async function postWithRetry(
   let error: string | null = null;
   for (let attempt = 1; attempt <= max; attempt += 1) {
     if (attempt > 1) await new Promise((resolve) => setTimeout(resolve, delays[attempt - 2] ?? 0));
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
       const init = buildInit(attempt);
       const response = await fetch(url, {
         method: "POST",
         headers: init.headers,
         body: init.body,
-        signal: AbortSignal.timeout(timeoutMs),
+        signal: controller.signal,
         redirect: "error",
       });
       status = response.status;
@@ -51,6 +53,8 @@ export async function postWithRetry(
       status = null;
       const name = caught instanceof Error ? caught.name : "Error";
       error = name === "TimeoutError" || name === "AbortError" ? "timeout" : `network_${name}`.slice(0, 60);
+    } finally {
+      clearTimeout(timer);
     }
   }
   return { ok: false, attempts: max, status, error };
