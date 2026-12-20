@@ -1,7 +1,7 @@
 name: yushi-kabanmochi CI
 
-# Type check, tests (including the banned-word scan) and a production build for
-# every change to the app. Uses no secrets and no real database.
+# Type check, tests (including the banned-word scan) and a Cloudflare Pages build
+# for every change to the app. Uses no secrets and no real database.
 on:
   pull_request:
     paths:

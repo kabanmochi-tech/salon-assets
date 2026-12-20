@@ -1,15 +1,12 @@
-import { NextResponse } from "next/server";
 import { notifyBacklogCount } from "@/lib/applications";
 import { runAfterResponse } from "@/lib/background";
-import { databaseConfigured, sql } from "@/lib/db";
+import { databaseConfigured, schemaReady, sql } from "@/lib/db";
 import { sweepUndelivered } from "@/lib/delivery";
 import { appBaseUrlConfigured, mailConfig, webhookConfig } from "@/lib/env";
+import { json } from "@/lib/guard";
 import { adminPasswordConfigured } from "@/lib/keys";
 
-export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-const LATEST_MIGRATION = "002_reliability_and_crm.sql";
 
 /**
  * Full health check. 200 when the database answers and the schema is current,
@@ -25,30 +22,28 @@ export async function GET() {
   try {
     await sql("select 1 as ok");
     database = true;
-    // The table name differs in nothing between Postgres and the local database.
-    const rows = await sql<{ name: string }>("select name from schema_migrations where name = $1", [LATEST_MIGRATION]);
-    schema = rows.length > 0;
+    schema = await schemaReady();
     if (schema) notifyBacklog = await notifyBacklogCount();
   } catch (error) {
-    console.error(JSON.stringify({ evt: "health_db_failed", name: error instanceof Error ? error.name : "error" }));
+    console.error(JSON.stringify({ evt: "health_db_failed", name: error instanceof Error ? error.name : "error", message: error instanceof Error ? error.message : String(error) }));
   }
   const ok = database && schema;
   if (ok) runAfterResponse("delivery-sweep", async () => void (await sweepUndelivered()));
-  return NextResponse.json(
+  return json(
     {
       ok,
       checks: { database, schema },
       config: {
-        databaseUrl: databaseConfigured(),
+        database: databaseConfigured(),
         adminPassword: adminPasswordConfigured(),
         notifyWebhook: webhookConfig() !== null,
         autoreplyMail: mailConfig() !== null,
         appBaseUrl: appBaseUrlConfigured(),
       },
-      // Owner notifications not delivered 15 minutes after the application. 0 is healthy.
       notifyBacklog,
       ms: Date.now() - started,
     },
-    { status: ok ? 200 : 503, headers: { "cache-control": "no-store" } },
+    ok ? 200 : 503,
+    { "cache-control": "no-store" },
   );
 }

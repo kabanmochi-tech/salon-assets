@@ -72,7 +72,7 @@ describe("applicationsToCsv", () => {
     const csv = applicationsToCsv([base]);
     expect(csv.startsWith("\uFEFF受付番号,受付日時,")).toBe(true);
     const header = csv.slice(1).split("\r\n")[0]!.split(",");
-    for (const name of ["請求書送付日", "入金確認日", "資料受領日", "レビュー納期目安", "内部メモ", "オーナー通知", "受付確認メール"]) {
+    for (const name of ["請求書送付日", "入金確認日", "資料受領日", "書類作成納期目安", "内部メモ", "オーナー通知", "受付確認メール"]) {
       expect(header).toContain(name);
     }
     expect(csv).toContain("2026-12-21,2026-12-22,2026-12-25,2027-01-04,");
@@ -180,6 +180,13 @@ describe("requiresRealDatabase (no silent in-memory fallback)", () => {
     expect(requiresRealDatabase()).toBe(false);
     vi.stubEnv("RENDER", "true");
     expect(requiresRealDatabase()).toBe(true);
+  });
+
+  it("is on for Cloudflare Pages, where a missing D1 binding must not fall back to memory", async () => {
+    const { runWithEnv } = await import("@/lib/runtime");
+    await runWithEnv({ CF_PAGES: "1" }, undefined, () => {
+      expect(requiresRealDatabase()).toBe(true);
+    });
   });
 
   it("stays off while the site is being built", () => {

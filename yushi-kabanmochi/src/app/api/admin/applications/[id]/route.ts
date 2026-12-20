@@ -1,15 +1,13 @@
-import { NextResponse } from "next/server";
 import { updateApplicationAdmin, type AdminPatch } from "@/lib/applications";
 import { adminReturnPath } from "@/lib/admin-nav";
 import { allowStateChange, seeOther } from "@/lib/guard";
 import { adminSessionValid } from "@/lib/keys";
 import { cookieFromRequest } from "@/lib/session";
 
-export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
-  if (!allowStateChange(request)) return new NextResponse("forbidden", { status: 403 });
+  if (!allowStateChange(request)) return new Response("forbidden", { status: 403 });
   const ok = await adminSessionValid(cookieFromRequest(request));
   if (!ok) return seeOther("/admin");
   const { id } = await context.params;

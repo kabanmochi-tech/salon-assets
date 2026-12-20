@@ -6,28 +6,30 @@
   },
   "scripts": {
     "dev": "next dev --hostname 0.0.0.0",
-    "build": "next build && node scripts/migrate.mjs",
-    "start": "next start --hostname 0.0.0.0",
+    "build": "node scripts/pages-build.mjs",
+    "pages:dev": "npm run build && wrangler d1 migrations apply yushi-kabanmochi --local && wrangler pages dev out",
+    "pages:deploy": "npm run build && wrangler pages deploy out --project-name yushi-kabanmochi",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check": "tsc --noEmit && vitest run",
-    "migrate": "node scripts/migrate.mjs",
-    "backup": "bash scripts/backup.sh"
+    "migrate": "wrangler d1 migrations apply yushi-kabanmochi --local",
+    "migrate:remote": "wrangler d1 migrations apply yushi-kabanmochi --remote",
+    "export:postgres": "node scripts/export-postgres-to-d1.mjs"
   },
   "dependencies": {
-    "@electric-sql/pglite": "^0.3.14",
     "next": "^15.5.9",
-    "pg": "^8.16.3",
     "react": "^19.2.3",
-    "react-dom": "^19.2.3",
-    "server-only": "^0.0.1"
+    "react-dom": "^19.2.3"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
     "@types/node": "^22.19.3",
     "@types/pg": "^8.15.6",
+    "pg": "^8.16.3",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
     "typescript": "^5.9.3",
-    "vitest": "^3.2.7"
+    "vitest": "^3.2.7",
+    "wrangler": "^4.176.0"
   }
 }

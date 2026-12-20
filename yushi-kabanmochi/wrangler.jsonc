@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "yushi-kabanmochi",
+  "pages_build_output_dir": "./out",
+  "compatibility_date": "2026-12-20",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "yushi-kabanmochi",
+      "database_id": "0152598f-ce3d-440d-9849-1eaf4ee5a55b",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

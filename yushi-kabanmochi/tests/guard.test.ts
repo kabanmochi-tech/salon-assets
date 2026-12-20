@@ -41,13 +41,20 @@ describe("allowStateChange (CSRF)", () => {
 });
 
 describe("clientIp", () => {
-  it("ignores the edge header off Render, where anyone could send it", () => {
+  it("ignores the edge header off Cloudflare and Render, where anyone could send it", () => {
     expect(clientIp(post({ "cf-connecting-ip": "203.0.113.9", "x-forwarded-for": "198.51.100.7, 10.0.0.1" }))).toBe("198.51.100.7");
   });
 
   it("prefers the edge header on Render over a forged X-Forwarded-For", () => {
     vi.stubEnv("RENDER", "true");
     expect(clientIp(post({ "cf-connecting-ip": "203.0.113.9", "x-forwarded-for": "1.2.3.4, 203.0.113.9" }))).toBe("203.0.113.9");
+  });
+
+  it("prefers the edge header on Cloudflare Pages over a forged X-Forwarded-For", async () => {
+    const { runWithEnv } = await import("@/lib/runtime");
+    await runWithEnv({ CF_PAGES: "1" }, undefined, () => {
+      expect(clientIp(post({ "cf-connecting-ip": "203.0.113.9", "x-forwarded-for": "1.2.3.4, 203.0.113.9" }))).toBe("203.0.113.9");
+    });
   });
 
   it("never returns free text from a header", () => {

@@ -1,9 +1,9 @@
-import "server-only";
 import { createHash } from "node:crypto";
-import { isIP } from "node:net";
-import { NextResponse } from "next/server";
+import { runAfterResponse } from "@/lib/background";
 import { sql } from "@/lib/db";
 import { appBaseUrl } from "@/lib/env";
+import { onCloudflare } from "@/lib/runtime";
+import { isoMsFromNow, nowIso } from "@/lib/time";
 
 type Bucket = { reset: number; count: number };
 const buckets = globalThis as unknown as { rateBuckets?: Map<string, Bucket>; rateSweepAt?: number };
@@ -60,19 +60,23 @@ export function allowStateChange(request: Request): boolean {
 function validIp(value: string | null | undefined): string | null {
   const text = value?.trim() ?? "";
   if (text === "" || text.length > 45) return null;
-  return isIP(text) ? text : null;
+  if (/^(?:\d{1,3}\.){3}\d{1,3}$/.test(text)) {
+    return text.split(".").every((part) => Number(part) <= 255) ? text : null;
+  }
+  if (text.includes(":") && /^[0-9a-f:]+$/i.test(text)) return text;
+  return null;
 }
 
 /**
  * Best-effort client address, used only as a rate-limit key.
- * On Render the edge (Cloudflare) overwrites CF-Connecting-IP, so a client cannot
+ * On Cloudflare Pages the edge overwrites CF-Connecting-IP, so a client cannot
  * choose it. The leftmost X-Forwarded-For entry is whatever the client sent, so it
  * is used only as a fallback and only when it parses as an address. Because that
  * fallback can be forged, every limit keyed on this value is paired with a global
  * limit that does not depend on it (see rateLimit callers).
  */
 export function clientIp(request: Request): string {
-  if (process.env.RENDER === "true") {
+  if (onCloudflare() || process.env.RENDER === "true") {
     const edge = validIp(request.headers.get("cf-connecting-ip")) ?? validIp(request.headers.get("true-client-ip"));
     if (edge) return edge;
   }
@@ -109,26 +113,29 @@ function memoryLimit(key: string, limit: number, windowMs: number): boolean {
 
 /**
  * Counts one hit against `key` and reports whether it is within `limit` per window.
- * Counters live in the database so that a restart or a sleep/wake cycle does not
- * reset them. If the database cannot answer, an in-memory counter takes over
- * rather than letting the request through uncounted.
+ * Counters live in the database so that a restart does not reset them. If the
+ * database cannot answer, an in-memory counter takes over rather than letting
+ * the request through uncounted.
  */
 export async function rateLimit(key: string, limit: number, windowMs: number): Promise<boolean> {
   const hashed = createHash("sha256").update(key).digest("hex").slice(0, 40);
+  const now = nowIso();
+  const reset = isoMsFromNow(windowMs);
   try {
     const rows = await sql<{ count: number | string }>(
       `insert into rate_limits (key, count, reset_at)
-       values ($1, 1, now() + ($2::double precision * interval '1 millisecond'))
+       values (?, 1, ?)
        on conflict (key) do update set
-         count = case when rate_limits.reset_at < now() then 1 else rate_limits.count + 1 end,
-         reset_at = case when rate_limits.reset_at < now() then excluded.reset_at else rate_limits.reset_at end
+         count = case when rate_limits.reset_at < ? then 1 else rate_limits.count + 1 end,
+         reset_at = case when rate_limits.reset_at < ? then excluded.reset_at else rate_limits.reset_at end
        returning count`,
-      [hashed, windowMs],
+      [hashed, reset, now, now],
     );
-    const now = Date.now();
-    if ((buckets.rateSweepAt ?? 0) < now - 60 * 60 * 1000) {
-      buckets.rateSweepAt = now;
-      void sql("delete from rate_limits where reset_at < now() - interval '1 day'").catch(() => undefined);
+    if ((buckets.rateSweepAt ?? 0) < Date.now() - 60 * 60 * 1000) {
+      buckets.rateSweepAt = Date.now();
+      runAfterResponse("rate-limit-sweep", async () => {
+        await sql("delete from rate_limits where reset_at < ?", [isoMsFromNow(-24 * 60 * 60 * 1000)]);
+      });
     }
     return Number(rows[0]?.count ?? 1) <= limit;
   } catch {
@@ -147,10 +154,14 @@ export function isHttps(request: Request): boolean {
 }
 
 export function seeOther(path: string) {
-  return new NextResponse(null, {
+  return new Response(null, {
     status: 303,
     headers: { location: path, "cache-control": "no-store" },
   });
+}
+
+export function json(data: unknown, status = 200, headers: Record<string, string> = {}) {
+  return Response.json(data, { status, headers });
 }
 
 export function contentTooLarge(request: Request, maxBytes: number): boolean {
@@ -176,5 +187,25 @@ export async function readBodyLimited(request: Request, maxBytes: number): Promi
     }
     chunks.push(value);
   }
-  return Buffer.concat(chunks).toString("utf8");
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
+
+export function setCookie(response: Response, name: string, value: string, options: { maxAge: number; secure: boolean }): Response {
+  const parts = [
+    `${name}=${encodeURIComponent(value)}`,
+    "Path=/",
+    "HttpOnly",
+    "SameSite=Strict",
+    `Max-Age=${options.maxAge}`,
+  ];
+  if (options.secure) parts.push("Secure");
+  const headers = new Headers(response.headers);
+  headers.append("set-cookie", parts.join("; "));
+  return new Response(response.body, { status: response.status, headers });
 }

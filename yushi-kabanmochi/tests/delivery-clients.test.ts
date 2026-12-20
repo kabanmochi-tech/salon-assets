@@ -102,7 +102,7 @@ describe("sendApplicationWebhook", () => {
     const calls = mockFetch(() => 200);
     await sendApplicationWebhook(row, { redelivery: true });
     const body = JSON.parse(calls[0]!.body);
-    expect(body.admin_url).toBe("https://yushi-kabanmochi.onrender.com/admin");
+    expect(body.admin_url).toBe("https://yushi-kabanmochi.pages.dev/admin");
     expect(body.redelivery).toBe(true);
   });
 });
@@ -158,11 +158,11 @@ describe("sendAutoreply", () => {
       "計画の種類：未定・相談したい",
       "2営業日以内",
       "SK Libra株式会社から請求書",
-      "ご入金の確認後に、ひな形をお渡しします",
+      "ご入金の確認後に、完成した融資書類をお渡しします",
       "かばんもち【公式】",
       "https://lin.ee/YVTPPq0",
       "@642nqlub",
-      "実際の融資可否・条件は各金融機関の審査で決まります",
+      "2026年12月時点の目安です。実際の融資可否・条件は審査で決まります",
       "融資のかばんもち　かばん",
     ]) {
       expect(text).toContain(part);

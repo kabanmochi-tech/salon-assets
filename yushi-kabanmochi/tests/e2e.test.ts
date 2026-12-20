@@ -47,7 +47,7 @@ function form(path: string, fields: Record<string, string>, cookie?: string, hea
 const params = (id: string) => ({ params: Promise.resolve({ id }) });
 
 async function ageDeliveryClaim(id: string) {
-  await sql("update applications set delivery_claimed_at = now() - interval '10 minutes' where id = $1", [id]);
+  await sql("update applications set delivery_claimed_at = ? where id = ?", [new Date(Date.now() - 10 * 60_000).toISOString(), id]);
 }
 
 beforeAll(() => {
@@ -79,7 +79,7 @@ describe("application → notification → confirmation → admin → health", (
     expect(body).toMatchObject({
       ok: true,
       checks: { database: true, schema: true },
-      config: { databaseUrl: false, adminPassword: true, notifyWebhook: true, autoreplyMail: true, appBaseUrl: false },
+      config: { database: true, adminPassword: true, notifyWebhook: true, autoreplyMail: true, appBaseUrl: false },
       notifyBacklog: 0,
     });
     // Booleans and counts only: no setting's value may appear.
@@ -231,7 +231,7 @@ describe("application → notification → confirmation → admin → health", (
     const wrong = await adminLogin(form("/api/admin/login", { password: "guess" }));
     expect(wrong.headers.get("location")).toBe("/admin?e=bad");
     expect(wrong.headers.get("set-cookie")).toBeNull();
-    const failures = await sql<{ n: number }>("select count(*)::int as n from application_events where kind = 'admin_login_failed'");
+    const failures = await sql<{ n: number }>("select count(*) as n from application_events where kind = 'admin_login_failed'");
     expect(Number(failures[0]!.n)).toBe(1);
 
     const crossSite = await adminLogin(form("/api/admin/login", { password: PASSWORD }, undefined, { host: "kabanmochi.test", origin: "https://evil.example" }));
@@ -341,6 +341,18 @@ describe("application → notification → confirmation → admin → health", (
     }
     expect(statuses).toEqual([200, 200, 200, 200, 200, 200, 200, 200, 429]);
     await flushBackground();
+  });
+
+  it("returns 503 on /api/health when the D1 binding is missing on Pages", async () => {
+    const { runWithEnv } = await import("@/lib/runtime");
+    await runWithEnv({ CF_PAGES: "1" }, undefined, async () => {
+      const response = await health();
+      const body = await response.json();
+      expect(response.status).toBe(503);
+      expect(body.ok).toBe(false);
+      expect(body.checks.database).toBe(false);
+      expect(body.config.database).toBe(false);
+    });
   });
 
   it("is still healthy at the end, with nothing left undelivered", async () => {

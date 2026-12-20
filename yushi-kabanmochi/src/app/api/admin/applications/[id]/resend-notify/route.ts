@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { getApplication, recordEvent } from "@/lib/applications";
 import { adminReturnPath } from "@/lib/admin-nav";
 import { deliverAutoreply, deliverWebhook } from "@/lib/delivery";
@@ -6,13 +5,10 @@ import { allowStateChange, rateLimit, seeOther } from "@/lib/guard";
 import { adminSessionValid } from "@/lib/keys";
 import { cookieFromRequest } from "@/lib/session";
 
-export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// Manual re-send from the admin screen. target=webhook (default) re-sends the owner
-// notification; target=autoreply re-sends the applicant's confirmation email.
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
-  if (!allowStateChange(request)) return new NextResponse("forbidden", { status: 403 });
+  if (!allowStateChange(request)) return new Response("forbidden", { status: 403 });
   if (!(await adminSessionValid(cookieFromRequest(request)))) return seeOther("/admin");
   const { id } = await context.params;
   let target = "webhook";
