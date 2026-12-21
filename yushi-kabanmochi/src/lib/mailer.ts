@@ -33,7 +33,7 @@ export function autoreplySubject(row: AutoreplyApplication): string {
 }
 
 /** Plain-text body of the confirmation sent to the applicant. */
-export function autoreplyText(row: AutoreplyApplication): string {
+export function autoreplyText(row: AutoreplyApplication, statusUrl: string | null = null): string {
   const plan = planById(row.plan);
   const kind = planKindLabelFromConsultation(row.consultation) ?? "未定・相談したい";
   return [
@@ -54,6 +54,9 @@ export function autoreplyText(row: AutoreplyApplication): string {
     "2. お受けできるかどうかを確認します。",
     `3. お受けできる場合、${PROVIDER}から請求書をお送りします（銀行振込・前払い）。`,
     "4. ご入金の確認後に、完成した融資書類をお渡しします。",
+    ...(statusUrl
+      ? ["", "■ 進み具合の確認", "いまどの段階かは、次のページでいつでもご覧いただけます。", statusUrl]
+      : []),
     "",
     "■ ご質問・ご連絡",
     `公式LINE「${LINE_NAME}」へ、受付番号を添えてメッセージをお送りください。`,
@@ -76,14 +79,14 @@ export type AutoreplyResult = PostResult & { skipped: boolean };
  * RESEND_FROM_EMAIL it does nothing and reports "skipped". Never throws.
  * The Idempotency-Key makes a retry after a lost answer safe: Resend sends once.
  */
-export async function sendAutoreply(row: AutoreplyApplication): Promise<AutoreplyResult> {
+export async function sendAutoreply(row: AutoreplyApplication, statusUrl: string | null = null): Promise<AutoreplyResult> {
   const config = mailConfig();
   if (!config) return { ok: false, skipped: true, attempts: 0, status: null, error: "mail_not_configured" };
   const body = JSON.stringify({
     from: config.from,
     to: [row.email],
     subject: autoreplySubject(row),
-    text: autoreplyText(row),
+    text: autoreplyText(row, statusUrl),
     ...(config.replyTo ? { reply_to: config.replyTo } : {}),
   });
   const result = await postWithRetry(RESEND_ENDPOINT, () => ({
@@ -92,6 +95,18 @@ export async function sendAutoreply(row: AutoreplyApplication): Promise<Autorepl
       "Content-Type": "application/json",
       "Idempotency-Key": `kabanmochi-autoreply-${row.id}`,
     },
+    body,
+  }));
+  return { ...result, skipped: false };
+}
+
+/** Sends one plain-text email to the owner. Reports "skipped" without mail settings. Never throws. */
+export async function sendOwnerMail(to: string, subject: string, text: string, idempotencyKey: string): Promise<AutoreplyResult> {
+  const config = mailConfig();
+  if (!config) return { ok: false, skipped: true, attempts: 0, status: null, error: "mail_not_configured" };
+  const body = JSON.stringify({ from: config.from, to: [to], subject, text });
+  const result = await postWithRetry(RESEND_ENDPOINT, () => ({
+    headers: { Authorization: `Bearer ${config.apiKey}`, "Content-Type": "application/json", "Idempotency-Key": idempotencyKey },
     body,
   }));
   return { ...result, skipped: false };

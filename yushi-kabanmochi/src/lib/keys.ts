@@ -47,10 +47,18 @@ export type ThanksPayload = {
   exp: number;
 };
 
-export async function sealThanks(input: { no: string; plan: PlanId; pay: PaymentMethod }): Promise<string> {
+/** Days the link on the thanks screen stays valid. */
+export const THANKS_DAYS = 14;
+/** Days the progress link in the confirmation email stays valid. */
+export const STATUS_LINK_DAYS = 180;
+
+export async function sealThanks(
+  input: { no: string; plan: PlanId; pay: PaymentMethod },
+  days: number = THANKS_DAYS,
+): Promise<string> {
   const payload: ThanksPayload = {
     ...input,
-    exp: Date.now() + 1000 * 60 * 60 * 24 * 14,
+    exp: Date.now() + 1000 * 60 * 60 * 24 * days,
   };
   const body = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
   const secret = await keyFor("thanks_signing_key");

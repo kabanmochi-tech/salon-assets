@@ -24,6 +24,7 @@ export type RuntimeEnv = {
   RESEND_API_KEY?: string;
   RESEND_FROM_EMAIL?: string;
   RESEND_REPLY_TO?: string;
+  OWNER_NOTIFY_EMAIL?: string;
   ALLOW_EPHEMERAL_DB?: string;
   [key: string]: unknown;
 };

@@ -2,7 +2,10 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { autoreplySubject, autoreplyText } from "@/lib/mailer";
+import { digestText } from "@/lib/digest";
+import { nextAction, PROGRESS_STEPS } from "@/lib/next-action";
 import * as publicText from "@/lib/public";
+import { messageTemplates } from "@/lib/templates";
 
 // The six words that must never appear in anything a visitor can see, and the retired
 // LINE account. They are written as code points so that this file passes its own scan.
@@ -69,6 +72,44 @@ describe("compliance: banned words and the retired LINE account", () => {
         found.push(...findings(`email ${plan.id}/${kind.id}`, `${autoreplySubject(row)}\n${autoreplyText(row)}`));
       }
     }
+    expect(found).toEqual([]);
+  });
+
+  it("finds none in the message templates, next-step wording, progress steps or daily summary", () => {
+    const found: string[] = [];
+    const stages = [
+      { status: "received", invoice_sent_at: null, paid_at: null, materials_received_at: null },
+      { status: "awaiting_payment", invoice_sent_at: "2026-12-01", paid_at: null, materials_received_at: null },
+      { status: "paid", invoice_sent_at: "2026-12-01", paid_at: "2026-12-02", materials_received_at: null },
+      { status: "in_progress", invoice_sent_at: "2026-12-01", paid_at: "2026-12-02", materials_received_at: "2026-12-03" },
+      { status: "in_progress", invoice_sent_at: null, paid_at: null, materials_received_at: null },
+      { status: "done", invoice_sent_at: null, paid_at: null, materials_received_at: null },
+    ];
+    const rows = [];
+    for (const plan of publicText.PLANS) {
+      for (const stage of stages) {
+        const row = {
+          ...stage,
+          id: "11111111-2222-4333-8444-555555555555",
+          receipt_no: "KM-20261220-AB2C",
+          plan: plan.id,
+          price_ex: plan.priceEx,
+          price_in: plan.priceIn,
+          applicant_name: "山田 太郎",
+          created_at: "2026-11-20T00:30:00.000Z",
+        };
+        rows.push(row);
+        for (const template of messageTemplates(row)) found.push(...findings(`template ${plan.id}/${template.id}`, `${template.title}\n${template.subject}\n${template.body}`));
+        for (const today of ["2026-11-20", "2026-12-04", "2026-12-20", "2027-03-01"]) {
+          const action = nextAction(row, today);
+          found.push(...findings(`next action ${plan.id}/${stage.status}`, `${action.label}\n${action.detail}\n${action.quickLabel ?? ""}`));
+        }
+      }
+    }
+    found.push(...findings("progress steps", PROGRESS_STEPS.join("\n")));
+    const digest = digestText(rows as never, 3, "2026-12-20");
+    expect(digest).not.toBeNull();
+    found.push(...findings("daily summary", `${digest!.subject}\n${digest!.text}`));
     expect(found).toEqual([]);
   });
 

@@ -92,6 +92,7 @@ npx wrangler pages deploy out --project-name yushi-kabanmochi
 | `RESEND_API_KEY` | 任意 | 受付確認メール |
 | `RESEND_FROM_EMAIL` | 任意 | 受付確認メールの差出人 |
 | `RESEND_REPLY_TO` | 任意 | 返信先 |
+| `OWNER_NOTIFY_EMAIL` | 任意 | 毎朝の「今日やること」メールの宛先（メール設定も必要） |
 
 ## Render の Postgres から D1 へ移す
 

@@ -7,6 +7,8 @@ import {
   AUTOREPLY_AUTO_ATTEMPTS,
   type ApplicationRow,
 } from "@/lib/applications";
+import { appBaseUrl, mailConfig } from "@/lib/env";
+import { sealThanks, STATUS_LINK_DAYS } from "@/lib/keys";
 import { sendAutoreply } from "@/lib/mailer";
 import { sendApplicationWebhook } from "@/lib/notify";
 
@@ -30,7 +32,17 @@ export async function deliverWebhook(row: ApplicationRow, redelivery: boolean): 
 
 /** Sends the confirmation email to the applicant and stores the outcome. */
 export async function deliverAutoreply(row: ApplicationRow): Promise<"sent" | "failed" | "skipped"> {
-  const result = await sendAutoreply(row);
+  // The email carries a long-lived link to the applicant's own progress page.
+  let statusUrl: string | null = null;
+  if (mailConfig()) {
+    try {
+      const token = await sealThanks({ no: row.receipt_no, plan: row.plan, pay: row.payment_method }, STATUS_LINK_DAYS);
+      statusUrl = `${appBaseUrl()}/thanks?t=${encodeURIComponent(token)}`;
+    } catch {
+      statusUrl = null;
+    }
+  }
+  const result = await sendAutoreply(row, statusUrl);
   await saveAutoreplyResult(row.id, result);
   const outcome = result.ok ? "sent" : result.skipped ? "skipped" : "failed";
   log(`autoreply_${outcome}`, row, { attempts: result.attempts, status: result.status, error: result.error });
