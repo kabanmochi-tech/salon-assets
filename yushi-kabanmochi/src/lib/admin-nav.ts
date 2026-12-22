@@ -14,6 +14,7 @@ export function adminReturnPath(back: string | undefined, flag: { m?: string; e?
     const status = given.get("status") ?? "";
     if (isAppStatus(status)) out.set("status", status);
     if (given.get("attn") === "1") out.set("attn", "1");
+    if (given.get("todo") === "1") out.set("todo", "1");
   }
   if (flag.m) out.set("m", flag.m);
   if (flag.e) out.set("e", flag.e);

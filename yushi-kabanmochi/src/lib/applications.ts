@@ -1,6 +1,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { sql } from "@/lib/db";
-import { parseYmd } from "@/lib/due";
+import { parseYmd, reviewDueDate } from "@/lib/due";
+import { progressIndex } from "@/lib/next-action";
 import { tokyoStamp } from "@/lib/format";
 import { isoMinutesAgo, nowIso } from "@/lib/time";
 import type { ApplicationInput } from "@/lib/validate";
@@ -424,4 +425,38 @@ export async function notifyBacklogCount(): Promise<number> {
     [isoMinutesAgo(15)],
   );
   return Number(rows[0]?.n ?? 0);
+}
+
+// ---- applicant's progress view ---------------------------------------------
+
+export type Progress = {
+  /** Index into PROGRESS_STEPS of the step now in progress; steps before it are finished. */
+  current: number;
+  /** Due date for the documents, once the materials have arrived. */
+  due: string | null;
+  done: boolean;
+};
+
+/** What the applicant may see about their own application: the step and the due date, nothing else. */
+export async function progressFor(receiptNo: string): Promise<Progress | null> {
+  const rows = await sql<Pick<ApplicationRow, "plan" | "status" | "created_at" | "invoice_sent_at" | "paid_at" | "materials_received_at">>(
+    "select plan, status, created_at, invoice_sent_at, paid_at, materials_received_at from applications where receipt_no = ?",
+    [receiptNo],
+  );
+  const row = rows[0];
+  if (!row) return null;
+  const done = row.status === "done";
+  return { current: progressIndex(row), due: done ? null : reviewDueDate(row.plan, row.materials_received_at), done };
+}
+
+/** Every application that is not finished, oldest first. For the daily summary. */
+export async function listOpenApplications(limit = 500): Promise<ApplicationRow[]> {
+  return sql<ApplicationRow>(`select ${COLUMNS} from applications where status <> 'done' order by created_at limit ?`, [limit]);
+}
+
+/** Everything needed to rebuild the application data elsewhere. Signing keys are left out. */
+export async function exportAll(): Promise<{ applications: Record<string, unknown>[]; events: Record<string, unknown>[] }> {
+  const applications = await sql<Record<string, unknown>>("select * from applications order by created_at");
+  const events = await sql<Record<string, unknown>>("select * from application_events order by id");
+  return { applications, events };
 }

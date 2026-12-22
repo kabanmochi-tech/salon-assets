@@ -2,7 +2,8 @@ import { notifyBacklogCount } from "@/lib/applications";
 import { runAfterResponse } from "@/lib/background";
 import { databaseConfigured, schemaReady, sql } from "@/lib/db";
 import { sweepUndelivered } from "@/lib/delivery";
-import { appBaseUrlConfigured, mailConfig, webhookConfig } from "@/lib/env";
+import { maybeSendDigest } from "@/lib/digest";
+import { appBaseUrlConfigured, mailConfig, ownerEmail, webhookConfig } from "@/lib/env";
 import { json } from "@/lib/guard";
 import { adminPasswordConfigured } from "@/lib/keys";
 
@@ -28,7 +29,10 @@ export async function GET() {
     console.error(JSON.stringify({ evt: "health_db_failed", name: error instanceof Error ? error.name : "error", message: error instanceof Error ? error.message : String(error) }));
   }
   const ok = database && schema;
-  if (ok) runAfterResponse("delivery-sweep", async () => void (await sweepUndelivered()));
+  if (ok) {
+    runAfterResponse("delivery-sweep", async () => void (await sweepUndelivered()));
+    runAfterResponse("daily-digest", async () => void (await maybeSendDigest()));
+  }
   return json(
     {
       ok,
@@ -39,6 +43,7 @@ export async function GET() {
         notifyWebhook: webhookConfig() !== null,
         autoreplyMail: mailConfig() !== null,
         appBaseUrl: appBaseUrlConfigured(),
+        dailyDigest: mailConfig() !== null && ownerEmail() !== null,
       },
       notifyBacklog,
       ms: Date.now() - started,

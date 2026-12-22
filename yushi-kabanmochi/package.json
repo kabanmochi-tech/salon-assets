@@ -8,13 +8,14 @@
     "dev": "next dev --hostname 0.0.0.0",
     "build": "node scripts/pages-build.mjs",
     "pages:dev": "npm run build && wrangler d1 migrations apply yushi-kabanmochi --local && wrangler pages dev out",
-    "pages:deploy": "npm run build && wrangler pages deploy out --project-name yushi-kabanmochi",
+    "pages:deploy": "npm run build && wrangler pages deploy out --project-name yushi-kabanmochi && node scripts/verify-live.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check": "tsc --noEmit && vitest run",
     "migrate": "wrangler d1 migrations apply yushi-kabanmochi --local",
     "migrate:remote": "wrangler d1 migrations apply yushi-kabanmochi --remote",
-    "export:postgres": "node scripts/export-postgres-to-d1.mjs"
+    "export:postgres": "node scripts/export-postgres-to-d1.mjs",
+    "verify:live": "node scripts/verify-live.mjs"
   },
   "dependencies": {
     "next": "^15.5.9",

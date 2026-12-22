@@ -2,9 +2,12 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { CopyButton } from "@/components/copy-button";
 import type { ApplicationRow, EventRow } from "@/lib/applications";
 import { daysUntil, formatYmd, reviewDueDate } from "@/lib/due";
 import { formatTokyo } from "@/lib/format";
+import { byUrgency, nextAction, URGENCY_LABEL, type Urgency } from "@/lib/next-action";
+import { mailtoHref, messageTemplates } from "@/lib/templates";
 import {
   DELIVERY_LABEL,
   ENTITY_LABEL,
@@ -30,6 +33,7 @@ const ERRORS: Record<string, string> = {
 
 const NOTICES: Record<string, string> = {
   saved: "保存しました。",
+  step: "記録しました。次にやることを更新しました。",
   resent: "オーナー通知を再送しました。",
   mail: "受付確認メールを再送しました。",
 };
@@ -54,6 +58,58 @@ function deliveryLabel(status: DeliveryStatus | null): string {
   return status ? DELIVERY_LABEL[status] : "記録なし";
 }
 
+const URGENCY_BADGE: Record<Urgency, string> = {
+  now: "badge badge-bad",
+  soon: "badge badge-wait",
+  wait: "badge",
+  done: "badge badge-ok",
+};
+
+function NextStep({ row, back }: { row: ApplicationRow; back: string }) {
+  const action = nextAction(row);
+  if (action.urgency === "done") return null;
+  return (
+    <div className={`next-step next-step-${action.urgency}`}>
+      <p>
+        <span className={URGENCY_BADGE[action.urgency]}>{URGENCY_LABEL[action.urgency]}</span> <strong>次にやること：{action.label}</strong>
+        <br />
+        <span className="fine">{action.detail}</span>
+      </p>
+      {action.quick ? (
+        <form method="post" action={`/api/admin/applications/${row.id}`}>
+          <input type="hidden" name="quick" value={action.quick} />
+          <input type="hidden" name="back" value={back} />
+          <button className="btn btn-navy btn-small" type="submit">
+            {action.quickLabel}
+          </button>
+        </form>
+      ) : null}
+    </div>
+  );
+}
+
+function Templates({ row }: { row: ApplicationRow }) {
+  const templates = messageTemplates(row);
+  return (
+    <details className="templates">
+      <summary>連絡文のテンプレート（{templates.length}通）</summary>
+      <p className="fine">いまの段階に合う文面を先頭に出しています。コピーして公式LINEに貼るか、メールを開いて送れます。送る前に内容をご確認ください。</p>
+      {templates.map((template) => (
+        <div className="template" key={template.id}>
+          <h3>{template.title}</h3>
+          <pre className="line-template-text">{template.body}</pre>
+          <div className="hero-actions">
+            <CopyButton text={template.body} label="文面をコピー" className="btn btn-ghost btn-small" />
+            <a className="btn btn-ghost btn-small" href={mailtoHref(row.email, template)}>
+              メールを開く
+            </a>
+          </div>
+        </div>
+      ))}
+    </details>
+  );
+}
+
 function DueLine({ row }: { row: ApplicationRow }) {
   const due = reviewDueDate(row.plan, row.materials_received_at);
   const term = REVIEW_TERM[row.plan]?.label ?? "";
@@ -75,7 +131,8 @@ export function AdminConsole() {
   const q = (params.get("q") ?? "").trim().slice(0, 100);
   const status = params.get("status") && isAppStatus(params.get("status")!) ? params.get("status")! : "";
   const attention = params.get("attn") === "1";
-  const filtered = q !== "" || status !== "" || attention;
+  const todo = params.get("todo") === "1";
+  const filtered = q !== "" || status !== "" || attention || todo;
   const [board, setBoard] = useState<Board | null>(null);
   const [loadError, setLoadError] = useState("");
 
@@ -104,8 +161,9 @@ export function AdminConsole() {
     if (q) backParams.set("q", q);
     if (status) backParams.set("status", status);
     if (attention) backParams.set("attn", "1");
+    if (todo) backParams.set("todo", "1");
     return backParams.toString();
-  }, [q, status, attention]);
+  }, [q, status, attention, todo]);
 
   if (loadError) {
     return (
@@ -144,7 +202,13 @@ export function AdminConsole() {
     );
   }
 
-  const { rows, stats, events } = board;
+  const { stats, events } = board;
+  const urgent = board.rows.filter((row) => {
+    const urgency = nextAction(row).urgency;
+    return urgency === "now" || urgency === "soon";
+  });
+  const nowCount = urgent.filter((row) => nextAction(row).urgency === "now").length;
+  const rows = todo ? byUrgency(urgent) : board.rows;
 
   return (
     <section className="wrap">
@@ -157,6 +221,9 @@ export function AdminConsole() {
           <div className="hero-actions">
             <a className="btn btn-ghost" href="/api/admin/export">
               CSVを書き出す
+            </a>
+            <a className="btn btn-ghost" href="/api/admin/backup" title="申込と履歴の全データを1つのファイルに保存します">
+              バックアップを保存
             </a>
             <form method="post" action="/api/admin/logout">
               <button className="btn btn-navy" type="submit">
@@ -181,7 +248,25 @@ export function AdminConsole() {
           </p>
         ) : null}
 
+        {!todo ? (
+          <p className={urgent.length > 0 ? "todo-banner" : "form-note"} role="status">
+            {urgent.length > 0 ? (
+              <>
+                今日やること：<strong>{urgent.length}件</strong>
+                {nowCount > 0 ? `（うち「今すぐ」${nowCount}件）` : ""}　<a href="/admin?todo=1">やることだけを急ぐ順に表示する</a>
+              </>
+            ) : (
+              "いま対応が必要な申込はありません。"
+            )}
+          </p>
+        ) : null}
+
         <ul className="chips">
+          <li>
+            <a href="/admin?todo=1" aria-current={todo ? "page" : undefined}>
+              今日やること {urgent.length}
+            </a>
+          </li>
           <li>
             <a href="/admin" aria-current={!filtered ? "page" : undefined}>
               全{stats.total}件
@@ -232,10 +317,12 @@ export function AdminConsole() {
         </form>
 
         <p className="fine">
-          {filtered ? `条件に合う申込：${rows.length}件` : `新しい順に${rows.length}件`}
+          {todo ? `対応が必要な申込：${rows.length}件（急ぐ順）` : filtered ? `条件に合う申込：${rows.length}件` : `新しい順に${rows.length}件`}
           {rows.length >= 300 ? "（画面には300件までを表示します。全件はCSVで書き出せます）" : ""}
         </p>
-        {rows.length === 0 ? <p>{filtered ? "条件に合う申込はありません。" : "まだ申込はありません。"}</p> : null}
+        {rows.length === 0 ? (
+          <p>{todo ? "いま対応が必要な申込はありません。" : filtered ? "条件に合う申込はありません。" : "まだ申込はありません。"}</p>
+        ) : null}
 
         {rows.map((row) => {
           const plan = planById(row.plan);
@@ -262,6 +349,9 @@ export function AdminConsole() {
                 計画種別：{planKind ?? "未記録"}
               </p>
               <p className="pre">{consultationBody ? consultationBody : "相談内容の記入なし"}</p>
+
+              <NextStep row={row} back={back} />
+              <Templates row={row} />
 
               <div className="delivery">
                 <div>

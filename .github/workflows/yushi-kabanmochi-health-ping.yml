@@ -1,8 +1,11 @@
 name: yushi-kabanmochi health & notify retry
 
+# Runs on a schedule only from the default branch (main). Every 10 minutes it calls
+# /api/health on the production site, which also re-sends undelivered owner
+# notifications and sends the daily summary. A failed run emails the repository owner.
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "*/10 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -15,11 +18,36 @@ concurrency:
 jobs:
   health:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 4
+    env:
+      BASE: https://yushi-kabanmochi.pages.dev
     steps:
-      - name: Ping Cloudflare Pages /api/health
+      - name: Check /api/health
         run: |
-          set -euo pipefail
-          BODY=$(curl -fsS --max-time 20 https://yushi-kabanmochi.pages.dev/api/health)
-          echo "$BODY"
-          node -e 'const d = JSON.parse(process.argv[1]); if (!d.ok || !d.checks?.database || !d.checks?.schema) process.exit(1); if ((d.notifyBacklog ?? 0) > 0) process.exit(2);' "$BODY"
+          set -u
+          code=000
+          for attempt in 1 2 3; do
+            code=$(curl -sS -o health.json -w "%{http_code}" --max-time 20 "$BASE/api/health" || echo 000)
+            echo "attempt $attempt: HTTP $code $(cat health.json 2>/dev/null || true)"
+            [ "$code" = "200" ] && break
+            sleep 20
+          done
+          if [ "$code" != "200" ]; then
+            echo "::error::/api/health が HTTP $code です。データベース（D1）に届いていない可能性があります。docs/OPERATIONS.md の障害対応を見てください"
+            exit 1
+          fi
+          if [ "$(jq -r '.checks.database and .checks.schema' health.json)" != "true" ]; then
+            echo "::error::データベースかマイグレーションに問題があります"
+            exit 1
+          fi
+          for key in adminPassword notifyWebhook; do
+            if [ "$(jq -r ".config.$key" health.json)" != "true" ]; then
+              echo "::error::設定 $key がありません（Cloudflare Pages のシークレットを確認）"
+              exit 1
+            fi
+          done
+          backlog=$(jq -r '.notifyBacklog // 0' health.json)
+          if [ "$backlog" != "0" ]; then
+            echo "::error::オーナー通知が届いていない申込が ${backlog} 件あります。/admin の「通知の要確認」を開いてください"
+            exit 1
+          fi

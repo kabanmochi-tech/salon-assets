@@ -1939,6 +1939,60 @@ textarea { min-height: 8.5rem; resize: vertical; }
 .app-card:target { outline: 2px solid var(--gold-line); outline-offset: 6px; border-radius: 8px; }
 .app-card { scroll-margin-top: 5.5rem; }
 
+/* ---- next step, message templates, applicant progress ---- */
+.todo-banner {
+  margin: 0;
+  background: #fbf3dc;
+  border: 1px solid #e6d49a;
+  color: #4d3c0a;
+  border-radius: 12px;
+  padding: 0.7rem 0.8rem;
+}
+.next-step {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0.5rem 0;
+  padding: 0.7rem 0.8rem;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: #fbf8f2;
+}
+.next-step p { margin: 0; flex: 1 1 16rem; }
+.next-step-now { border-color: #e2b9b2; background: #fdf3f1; }
+.next-step-soon { border-color: #e6d49a; background: #fdf9ea; }
+.templates { margin: 0.3rem 0; }
+.templates summary { cursor: pointer; padding: 0.4rem 0; font-weight: 600; }
+.template { margin: 0.6rem 0 1rem; }
+.template h3 { margin: 0 0 0.3rem; font-size: 1rem; }
+.progress-box {
+  margin: 1rem 0;
+  padding: 0.9rem;
+  border-radius: 14px;
+  background: #f8f4ec;
+  border: 1px solid var(--line);
+}
+.progress-box h2 { margin-top: 0; }
+.progress { list-style: none; margin: 0.4rem 0; padding: 0; display: grid; gap: 0.45rem; }
+.progress li { display: flex; align-items: center; gap: 0.55rem; color: var(--muted); }
+.progress-mark {
+  flex: 0 0 auto;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  background: #fff;
+  font-size: 0.85rem;
+}
+.progress li.progress-done { color: var(--ok); }
+.progress li.progress-done .progress-mark { background: var(--ok); border-color: var(--ok); color: #fff; }
+.progress li.progress-current { color: var(--ink); font-weight: 700; }
+.progress li.progress-current .progress-mark { background: var(--navy); border-color: var(--navy); color: #fff; }
+.progress-state { font-size: 0.85rem; font-weight: 400; }
 /* Phone and desktop: readable type, 44px targets, no sideways spill. */
 .diag-field input[type="range"] { min-height: 44px; }
 .s96-stage, .s96-common button, .s96-folders button { min-height: 44px; }

@@ -66,12 +66,34 @@ npx wrangler pages secret put RESEND_FROM_EMAIL --project-name yushi-kabanmochi
 
 `APP_BASE_URL` は公開オリジンです。例: `https://yushi-kabanmochi.pages.dev`。独自ドメインにしたらそのオリジンに変えます。
 
-ビルドとデプロイ:
+ビルドとデプロイ（**必ず `yushi-kabanmochi` ディレクトリで実行する**）:
 
 ```bash
-npm run build
-npx wrangler pages deploy out --project-name yushi-kabanmochi
+npm run pages:deploy
 ```
+
+このコマンドは、ビルド、アップロード、公開後の確認までを続けて行います。
+
+- ビルドは、画面のファイルと、申込・管理・ヘルスチェックのサーバー処理を、どちらも `out/` に入れます（サーバー処理は `out/_worker.js`）。最後に中身を点検し、サーバー処理が欠けていればビルドを失敗にします。
+- そのため `out/` はそれだけで完結しています。別のディレクトリから `out/` を上げても、サーバー処理が抜けることはありません。
+- **`out/` 以外のフォルダや、`npx next build` だけで作ったものを上げないでください。** 2026年12月22日に、画面のファイルだけが上がって申込を受け付けられなくなる障害がありました。
+- アップロード後、`scripts/verify-live.mjs` が本番を外から確認します（ページの表示、サーバー処理、D1、申込の受付口）。失敗したら、その場で原因が表示されます。申込データは作りません。
+
+公開中のサイトだけを確認したいとき:
+
+```bash
+npm run verify:live
+```
+
+### 自動デプロイ（おすすめ）
+
+GitHub にシークレットを2つ入れると、`cursor/yushi-kabanmochi-067e` へのマージのたびに、テスト→ビルド→マイグレーション→デプロイ→公開後の確認までを自動で行います（`.github/workflows/yushi-kabanmochi-deploy.yml`）。手元からのデプロイが要らなくなり、手順違いによる事故がなくなります。
+
+1. Cloudflare ダッシュボード → My Profile → API Tokens → Create Token。権限は Account の「Cloudflare Pages: Edit」と「D1: Edit」。
+2. GitHub → リポジトリ → Settings → Secrets and variables → Actions → New repository secret で、`CLOUDFLARE_API_TOKEN`（上のトークン）と `CLOUDFLARE_ACCOUNT_ID`（ダッシュボード右側の Account ID）を登録する。
+3. 以後はマージするだけ。失敗すると GitHub からメールが届く。
+
+シークレットが未設定のあいだ、このワークフローは何もしません。
 
 確認:
 
@@ -92,6 +114,7 @@ npx wrangler pages deploy out --project-name yushi-kabanmochi
 | `RESEND_API_KEY` | 任意 | 受付確認メール |
 | `RESEND_FROM_EMAIL` | 任意 | 受付確認メールの差出人 |
 | `RESEND_REPLY_TO` | 任意 | 返信先 |
+| `OWNER_NOTIFY_EMAIL` | 任意 | 毎朝の「今日やること」メールの宛先（メール設定も必要） |
 
 ## Render の Postgres から D1 へ移す
 

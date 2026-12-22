@@ -39,3 +39,20 @@ jobs:
       - run: npm run build
       # After the build, so the banned-word scan also reads the generated pages.
       - run: npm test
+
+  # The owner deploys from a Windows PC, so the build has to work there too.
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: yushi-kabanmochi
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: yushi-kabanmochi/package-lock.json
+      - run: npm ci
+      - run: npm run build

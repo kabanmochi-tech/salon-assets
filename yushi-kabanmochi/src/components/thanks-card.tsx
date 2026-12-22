@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { CopyButton } from "@/components/copy-button";
+import { formatYmd } from "@/lib/due";
+import { PROGRESS_STEPS } from "@/lib/next-action";
 import {
   DISCLAIMER,
   LINE_NAME,
@@ -25,7 +27,8 @@ const HEARING = [
   "ライトプランなら、3つのうちどれを作るか",
 ];
 
-type Payload = { no: string; plan: PlanId; pay: PaymentMethod };
+type Progress = { current: number; due: string | null; done: boolean };
+type Payload = { no: string; plan: PlanId; pay: PaymentMethod; progress: Progress | null };
 
 export function ThanksCard() {
   const params = useSearchParams();
@@ -41,9 +44,9 @@ export function ThanksCard() {
     let cancelled = false;
     fetch(`/api/thanks?t=${encodeURIComponent(token)}`, { cache: "no-store" })
       .then(async (response) => {
-        const data = (await response.json()) as { ok?: boolean; no?: string; plan?: PlanId; pay?: PaymentMethod };
+        const data = (await response.json()) as { ok?: boolean; no?: string; plan?: PlanId; pay?: PaymentMethod; progress?: Progress | null };
         if (cancelled) return;
-        if (data.ok && data.no && data.plan && data.pay) setPayload({ no: data.no, plan: data.plan, pay: data.pay });
+        if (data.ok && data.no && data.plan && data.pay) setPayload({ no: data.no, plan: data.plan, pay: data.pay, progress: data.progress ?? null });
         else setPayload(null);
       })
       .catch(() => {
@@ -81,6 +84,28 @@ export function ThanksCard() {
               <strong>{payload.no}</strong>
               <CopyButton text={payload.no} label="受付番号をコピー" className="btn btn-copy btn-copy-light" />
             </div>
+            {payload.progress ? (
+              <div className="progress-box">
+                <h2>いまの進み具合</h2>
+                <ol className="progress">
+                  {PROGRESS_STEPS.map((step, index) => {
+                    const state = index < payload.progress!.current ? "done" : index === payload.progress!.current ? "current" : "todo";
+                    return (
+                      <li key={step} className={`progress-${state}`} aria-current={state === "current" ? "step" : undefined}>
+                        <span className="progress-mark" aria-hidden="true">
+                          {state === "done" ? "✓" : index + 1}
+                        </span>
+                        {step}
+                        <span className="progress-state">{state === "done" ? "（済）" : state === "current" ? "（いまここ）" : ""}</span>
+                      </li>
+                    );
+                  })}
+                </ol>
+                {payload.progress.due ? <p>書類のお渡しの目安：{formatYmd(payload.progress.due)}</p> : null}
+                {payload.progress.done ? <p>書類のお渡しまで完了しています。ありがとうございました。</p> : null}
+                <p className="fine">このページを開き直すと、最新の状態が表示されます。</p>
+              </div>
+            ) : null}
             <p className="fine">この番号は、お問い合わせのときに使います。画面を閉じる前に、コピーするかスクリーンショットで控えてください。</p>
             <div className="line-template">
               <h2>公式LINEへ最初の一言を送る</h2>
