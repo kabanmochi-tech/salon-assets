@@ -16,7 +16,7 @@ const STEPS = [
   { no: "1", title: "フォームで申し込む", text: "ライトは3つのうち1つを選びます。" },
   { no: "2", title: "内容確認・請求書", text: "2営業日以内にご連絡し、銀行振込の請求書をお送りします。" },
   { no: "3", title: "ひな形と記入例をお届け", text: "資金の使い道と状況を伺い、ひな形、記入例、書き方の説明をお届けします。" },
-  { no: "4", title: "ご自身で作成、かばんが添削", text: "書いていただいた資料に、添削とアドバイスをお返しします。" },
+  { no: "4", title: "ご自身で作成、打ち合わせで一緒に磨く", text: "書いていただいた資料を、一度の打ち合わせで一緒に精査し、ブラッシュアップします。" },
 ];
 
 export function Landing() {
@@ -32,7 +32,7 @@ export function Landing() {
               <p className="kicker">融資のかばんもち</p>
               <h1>
                 金融機関へ持ち込む融資資料を、ご自身で仕上げる
-                <span>「作成サポートとコンサル」</span>
+                <span>「伴走サポート」</span>
               </h1>
               <ul className="hero-pills">
                 <li>
@@ -74,18 +74,18 @@ export function Landing() {
         <p className="kicker">サービスの内容</p>
         <h2>資料を作るのは、お客様ご自身です。</h2>
         <p className="section-lead">
-          ひな形と記入例をお届けし、書き方のご相談に乗り、書いていただいた資料を添削します。書類を代わりに作成することはいたしません。
+          資料を作成するのは、あくまでお客様ご自身です。かばんは伴走サポートとして、ひな形と記入例をお届けし、一度打ち合わせをして、資料の精査とブラッシュアップを一緒に行います。書類を代わりに作成することはいたしません。
         </p>
         <div className="gain-grid">
           <article>
             <p className="kicker">{LIGHT_PLAN_LABEL}</p>
             <h3>3つから1つ</h3>
-            <p>サポートの対象になる資料は2点です。</p>
+            <p>伴走サポートの対象になる資料は2点です。</p>
           </article>
           <article className="gain-full">
             <p className="kicker">{PREMIUM_PLAN_LABEL}</p>
             <h3>全{PREMIUM_DOC_COUNT}点</h3>
-            <p>銀行開拓に使う資料一式の作成をサポートします。</p>
+            <p>銀行開拓に使う資料一式づくりに伴走します。</p>
           </article>
         </div>
       </section>
@@ -118,7 +118,7 @@ export function Landing() {
 
       <section className="wrap" id="plans">
         <p className="kicker">2つのプラン</p>
-        <h2>サポートの対象と資料の点数。</h2>
+        <h2>伴走サポートの対象と資料の点数。</h2>
         <div className="plan-grid plan-cards">
           <article className="plan">
             <p className="kicker">{LIGHT_PLAN_LABEL}</p>
@@ -128,6 +128,7 @@ export function Landing() {
             <ul>
               <li>3つから1つを選択</li>
               <li>対象の資料 2点</li>
+              <li>打ち合わせ1回、精査とブラッシュアップ</li>
               <li>支払方法：銀行振込</li>
             </ul>
             <a className="btn btn-navy" href="#apply-pack">
@@ -142,6 +143,7 @@ export function Landing() {
             <ul>
               <li>銀行開拓の資料一式</li>
               <li>対象の資料 全{PREMIUM_DOC_COUNT}点</li>
+              <li>打ち合わせ1回、精査とブラッシュアップ</li>
               <li>支払方法：銀行振込</li>
             </ul>
             <a className="btn btn-light" href="#apply-fullset">
@@ -172,6 +174,11 @@ export function Landing() {
                   <strong>{yen.format(full.priceEx)}円</strong>
                   税別／税込{yen.format(full.priceIn)}円
                 </td>
+              </tr>
+              <tr>
+                <th scope="row">伴走の内容</th>
+                <td>ひな形と記入例、打ち合わせ1回、精査とブラッシュアップ</td>
+                <td className="col-rec">ひな形と記入例、打ち合わせ1回、精査とブラッシュアップ</td>
               </tr>
               <tr>
                 <th scope="row">サポートの対象</th>
@@ -227,7 +234,7 @@ export function Landing() {
           ))}
         </ol>
         <p className="fine">
-          キャンセルは、最初の添削結果をお返しする前は全額ご返金します。お返しした後のご返金はいたしかねます。公式LINE「{LINE_NAME}」でも受け付けます。
+          キャンセルは、打ち合わせを行う前は全額ご返金します。打ち合わせ後のご返金はいたしかねます。公式LINE「{LINE_NAME}」でも受け付けます。
         </p>
       </section>
 
@@ -248,13 +255,13 @@ export function Landing() {
           <details>
             <summary>手元に残るものは何ですか。</summary>
             <p>
-              ひな形、記入例、書き方の説明と、添削とアドバイスを反映してご自身で仕上げた資料です。ライトプランは選んだ1種類の資料2点、プレミアムプランは銀行開拓に使う資料一式 全{PREMIUM_DOC_COUNT}点が対象です。
+              ひな形、記入例、書き方の説明と、打ち合わせでの精査とブラッシュアップを反映してご自身で仕上げた資料です。ライトプランは選んだ1種類の資料2点、プレミアムプランは銀行開拓に使う資料一式 全{PREMIUM_DOC_COUNT}点が対象です。
             </p>
           </details>
           <details>
             <summary>書類を代わりに作ってもらえますか。</summary>
             <p>
-              申し訳ありません。お手伝いしたい気持ちはありますが、書類を代わりに作成することは、行政書士など資格を持つ専門家の領域にあたるため、お引き受けできません。資料を作るのはお客様ご自身で、ひな形、記入例、添削、アドバイスでお支えします。
+              申し訳ありません。お手伝いしたい気持ちはありますが、書類を代わりに作成することは、行政書士など資格を持つ専門家の領域にあたるため、お引き受けできません。資料を作るのはお客様ご自身で、かばんは伴走サポートとして、ひな形、記入例、打ち合わせでの精査とブラッシュアップでお支えします。
             </p>
           </details>
           <details>
@@ -267,7 +274,7 @@ export function Landing() {
           </details>
           <details>
             <summary>ライトプランは、3つのうち複数選べますか。</summary>
-            <p>1回のお申込みでサポートするのは、3つのうち1つです。</p>
+            <p>1回のお申込みで伴走するのは、3つのうち1つです。</p>
           </details>
         </div>
       </section>

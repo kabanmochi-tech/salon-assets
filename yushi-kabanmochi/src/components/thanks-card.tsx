@@ -112,8 +112,8 @@ export function ThanksCard() {
                     );
                   })}
                 </ol>
-                {payload.progress.due ? <p>添削結果をお返しする目安：{formatYmd(payload.progress.due)}</p> : null}
-                {payload.progress.done ? <p>添削結果のお返しまで完了しています。ありがとうございました。</p> : null}
+                {payload.progress.due ? <p>打ち合わせの目安：{formatYmd(payload.progress.due)}</p> : null}
+                {payload.progress.done ? <p>打ち合わせと資料のブラッシュアップまで完了しています。ありがとうございました。</p> : null}
                 <p className="fine">このページを開き直すと、最新の状態が表示されます。</p>
               </div>
             ) : null}

@@ -4,7 +4,7 @@ import { SiteHeader } from "@/components/site-header";
 import { PROVIDER, SERVICE_NAME, SITE_URL } from "@/lib/public";
 import "./globals.css";
 
-const DESCRIPTION = `金融機関へ持ち込む融資資料を、ご自身で仕上げるための作成サポートとコンサル。ライトプランとプレミアムプラン。提供：${PROVIDER}`;
+const DESCRIPTION = `金融機関へ持ち込む融資資料を、ご自身で仕上げるための伴走サポート。打ち合わせで、資料の精査とブラッシュアップを一緒に行います。ライトプランとプレミアムプラン。提供：${PROVIDER}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

@@ -43,7 +43,7 @@ export function applicationsToCsv(rows: ApplicationRow[]): string {
     "請求書送付日",
     "入金確認日",
     "資料受領日",
-    "添削お返し目安",
+    "打ち合わせ目安",
     "内部メモ",
     "オーナー通知",
     "オーナー通知の試行回数",

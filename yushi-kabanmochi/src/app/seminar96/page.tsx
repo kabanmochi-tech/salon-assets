@@ -217,7 +217,7 @@ export default function Seminar96Page() {
       </section>
 
       <section className="wrap s96-more">
-        <p>金融機関へ持ち込む資料をご自身で仕上げたいときは、{SERVICE_NAME}の作成サポートへ。</p>
+        <p>金融機関へ持ち込む資料をご自身で仕上げたいときは、{SERVICE_NAME}の伴走サポートへ。</p>
         <p>
           <a href="/">{SERVICE_NAME}を見る</a>
         </p>

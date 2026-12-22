@@ -74,6 +74,10 @@ describe("positioning: support for documents the customer writes", () => {
     const tokushoho = readFileSync(join(ROOT, "src", "app", "tokushoho", "page.tsx"), "utf8");
     const form = readFileSync(join(ROOT, "src", "components", "apply-form.tsx"), "utf8");
     for (const text of [terms, tokushoho, form]) expect(text).toContain("お客様ご自身");
+    for (const text of [terms, tokushoho, form]) {
+      expect(text).toContain("伴走サポート");
+      expect(text).toContain("打ち合わせ");
+    }
     expect(terms).toContain("書類の作成代行");
     expect(tokushoho).toContain("書類の作成代行");
   });
