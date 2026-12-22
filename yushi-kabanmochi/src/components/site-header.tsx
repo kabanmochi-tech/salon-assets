@@ -19,10 +19,27 @@ export function SiteHeader() {
           </span>
         </a>
         <nav aria-label="主な項目">
-          <a href="/#service">成果物</a>
-          <a href="/#plans">プラン</a>
-          <a href="/#flow">流れ</a>
-          <a href="/#faq">質問</a>
+          <a className="nav-route" href="/video">
+            ビデオ
+          </a>
+          <a className="nav-route" href="/shindan">
+            無料診断
+          </a>
+          <a className="nav-route" href="/seminar96">
+            セミナー
+          </a>
+          <a className="nav-section" href="/#service">
+            成果物
+          </a>
+          <a className="nav-section" href="/#plans">
+            プラン
+          </a>
+          <a className="nav-section" href="/#flow">
+            流れ
+          </a>
+          <a className="nav-section" href="/#faq">
+            質問
+          </a>
           <a className="nav-cta" href="/apply">
             申し込む
           </a>
