@@ -38,11 +38,19 @@ export function Landing() {
               <ul className="hero-pills">
                 <li>
                   <strong>{LIGHT_PLAN_LABEL}</strong>
-                  <span>3つから1つ　提出用2点　{yen.format(pack.priceEx)}円</span>
+                  <span className="pill-meta">
+                    <span>3つから1つ</span>
+                    <span>提出用2点</span>
+                    <b>{yen.format(pack.priceEx)}円</b>
+                  </span>
                 </li>
                 <li>
                   <strong>{PREMIUM_PLAN_LABEL}</strong>
-                  <span>銀行開拓の書類一式　全{PREMIUM_DOC_COUNT}点　{yen.format(full.priceEx)}円</span>
+                  <span className="pill-meta">
+                    <span>銀行開拓の書類一式</span>
+                    <span>全{PREMIUM_DOC_COUNT}点</span>
+                    <b>{yen.format(full.priceEx)}円</b>
+                  </span>
                 </li>
               </ul>
             </div>
