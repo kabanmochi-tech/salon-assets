@@ -123,7 +123,7 @@ describe("messageTemplates", () => {
     expect(messageTemplates({ ...row, status: "paid", paid_at: "2026-12-24" })[0]!.id).toBe("materials");
     const working = messageTemplates({ ...row, status: "in_progress", materials_received_at: "2026-12-25" });
     expect(working[0]!.id).toBe("started");
-    expect(working[0]!.body).toContain("納期の目安：2027年1月4日");
+    expect(working[0]!.body).toContain("お返しの目安：2027年1月4日");
     expect(working.find((item) => item.id === "delivery")!.body).toContain("かばんの中身、そろいました。いってらっしゃいませ。");
     expect(new Set(messageTemplates(row).map((item) => item.id)).size).toBe(7);
   });

@@ -24,7 +24,7 @@ const HEARING = [
   "ご希望のプラン",
   "相談したい資金（設備資金：物件の購入・建築・リフォーム／運転資金／公庫の創業計画書）と、おおよその金額",
   "相談先の金融機関が決まっていれば、その名前",
-  "ライトプランなら、3つのうちどれを作るか",
+  "ライトプランなら、3つのうちどれに取り組むか",
 ];
 
 type Progress = { current: number; due: string | null; done: boolean };
@@ -112,8 +112,8 @@ export function ThanksCard() {
                     );
                   })}
                 </ol>
-                {payload.progress.due ? <p>書類のお渡しの目安：{formatYmd(payload.progress.due)}</p> : null}
-                {payload.progress.done ? <p>書類のお渡しまで完了しています。ありがとうございました。</p> : null}
+                {payload.progress.due ? <p>添削結果をお返しする目安：{formatYmd(payload.progress.due)}</p> : null}
+                {payload.progress.done ? <p>添削結果のお返しまで完了しています。ありがとうございました。</p> : null}
                 <p className="fine">このページを開き直すと、最新の状態が表示されます。</p>
               </div>
             ) : null}
@@ -139,7 +139,7 @@ export function ThanksCard() {
                 <br />
                 お支払い：銀行振込（{PROVIDER}からの請求書による前払い）
               </p>
-              <p>内容を確認のうえ、{PROVIDER}から請求書をお送りします。ご入金の確認後に、完成した融資書類をお渡しします。</p>
+              <p>内容を確認のうえ、{PROVIDER}から請求書をお送りします。ご入金の確認後に、ひな形と記入例をお届けします。</p>
             </div>
             <h2>ご連絡の前に、分かればお知らせください</h2>
             <ol className="hearing">
@@ -169,7 +169,7 @@ export function ThanksCard() {
             </p>
           </div>
         </aside>
-        <p className="fine">マイナンバー、口座番号、身分証など、書類づくりに要らない情報は送らないでください。</p>
+        <p className="fine">マイナンバー、口座番号、身分証など、資料づくりに要らない情報は送らないでください。</p>
         <p className="disclaimer">※{DISCLAIMER}</p>
         <p className="sig">
           {SERVICE_NAME}　{SIGNATURE}

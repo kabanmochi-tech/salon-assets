@@ -15,8 +15,8 @@ const yen = new Intl.NumberFormat("ja-JP");
 const STEPS = [
   { no: "1", title: "フォームで申し込む", text: "ライトは3つのうち1つを選びます。" },
   { no: "2", title: "内容確認・請求書", text: "2営業日以内にご連絡し、銀行振込の請求書をお送りします。" },
-  { no: "3", title: "数字と資料をお預かり", text: "決算の数字、物件、資金の使い道を伺います。" },
-  { no: "4", title: "完成した融資書類をお渡し", text: "金融機関へそのまま持ち込める形でお渡しします。" },
+  { no: "3", title: "ひな形と記入例をお届け", text: "資金の使い道と状況を伺い、ひな形、記入例、書き方の説明をお届けします。" },
+  { no: "4", title: "ご自身で作成、かばんが添削", text: "書いていただいた資料に、添削とアドバイスをお返しします。" },
 ];
 
 export function Landing() {
@@ -31,23 +31,22 @@ export function Landing() {
             <div className="hero-copy-top">
               <p className="kicker">融資のかばんもち</p>
               <h1>
-                申し込むと、金融機関へそのまま持ち込める
-                <span>「完成した融資書類」</span>
-                が手に入る
+                金融機関へ持ち込む融資資料を、ご自身で仕上げる
+                <span>「作成サポートとコンサル」</span>
               </h1>
               <ul className="hero-pills">
                 <li>
                   <strong>{LIGHT_PLAN_LABEL}</strong>
                   <span className="pill-meta">
                     <span>3つから1つ</span>
-                    <span>提出用2点</span>
+                    <span>対象の資料2点</span>
                     <b>{yen.format(pack.priceEx)}円</b>
                   </span>
                 </li>
                 <li>
                   <strong>{PREMIUM_PLAN_LABEL}</strong>
                   <span className="pill-meta">
-                    <span>銀行開拓の書類一式</span>
+                    <span>銀行開拓の資料一式</span>
                     <span>全{PREMIUM_DOC_COUNT}点</span>
                     <b>{yen.format(full.priceEx)}円</b>
                   </span>
@@ -61,7 +60,7 @@ export function Landing() {
                   銀行振込で申し込む
                 </a>
                 <a className="btn btn-line" href="#plans">
-                  成果物を比べる
+                  プランを比べる
                 </a>
               </div>
               <p className="provider-line">提供：{PROVIDER}　決済は銀行振込のみ</p>
@@ -72,18 +71,21 @@ export function Landing() {
       </section>
 
       <section className="wrap" id="service">
-        <p className="kicker">手に入るもの</p>
-        <h2>完成した融資書類です。</h2>
+        <p className="kicker">サービスの内容</p>
+        <h2>資料を作るのは、お客様ご自身です。</h2>
+        <p className="section-lead">
+          ひな形と記入例をお届けし、書き方のご相談に乗り、書いていただいた資料を添削します。書類を代わりに作成することはいたしません。
+        </p>
         <div className="gain-grid">
           <article>
             <p className="kicker">{LIGHT_PLAN_LABEL}</p>
             <h3>3つから1つ</h3>
-            <p>提出用の完成書類は2点です。</p>
+            <p>サポートの対象になる資料は2点です。</p>
           </article>
           <article className="gain-full">
             <p className="kicker">{PREMIUM_PLAN_LABEL}</p>
             <h3>全{PREMIUM_DOC_COUNT}点</h3>
-            <p>銀行開拓に必要な書類一式です。</p>
+            <p>銀行開拓に使う資料一式の作成をサポートします。</p>
           </article>
         </div>
       </section>
@@ -99,9 +101,9 @@ export function Landing() {
 
       <section className="wrap" id="premium">
         <p className="kicker">{PREMIUM_PLAN_FULL}</p>
-        <h2>銀行開拓に必要な書類一式　全{PREMIUM_DOC_COUNT}点</h2>
+        <h2>銀行開拓に使う資料一式　全{PREMIUM_DOC_COUNT}点</h2>
         <p className="section-lead">
-          {yen.format(full.priceEx)}円（税別／税込{yen.format(full.priceIn)}円）　銀行振込。手元に残る完成書類は、次の{PREMIUM_DOC_COUNT}点です。
+          {yen.format(full.priceEx)}円（税別／税込{yen.format(full.priceIn)}円）　銀行振込。ご自身で仕上げる資料は、次の{PREMIUM_DOC_COUNT}点です。
         </p>
         <ol className="doc-index">
           {PREMIUM_DOCS.map((item) => (
@@ -116,7 +118,7 @@ export function Landing() {
 
       <section className="wrap" id="plans">
         <p className="kicker">2つのプラン</p>
-        <h2>成果物と手元に残る点数。</h2>
+        <h2>サポートの対象と資料の点数。</h2>
         <div className="plan-grid plan-cards">
           <article className="plan">
             <p className="kicker">{LIGHT_PLAN_LABEL}</p>
@@ -125,7 +127,7 @@ export function Landing() {
             <p className="price-sub">税別／税込{yen.format(pack.priceIn)}円</p>
             <ul>
               <li>3つから1つを選択</li>
-              <li>提出用の完成書類 2点</li>
+              <li>対象の資料 2点</li>
               <li>支払方法：銀行振込</li>
             </ul>
             <a className="btn btn-navy" href="#apply-pack">
@@ -138,8 +140,8 @@ export function Landing() {
             <p className="price">{yen.format(full.priceEx)}円</p>
             <p className="price-sub">税別／税込{yen.format(full.priceIn)}円</p>
             <ul>
-              <li>銀行開拓の書類一式</li>
-              <li>完成書類 全{PREMIUM_DOC_COUNT}点</li>
+              <li>銀行開拓の資料一式</li>
+              <li>対象の資料 全{PREMIUM_DOC_COUNT}点</li>
               <li>支払方法：銀行振込</li>
             </ul>
             <a className="btn btn-light" href="#apply-fullset">
@@ -172,12 +174,12 @@ export function Landing() {
                 </td>
               </tr>
               <tr>
-                <th scope="row">成果物</th>
-                <td>3種から1つ選択した、提出用の完成書類</td>
-                <td className="col-rec">銀行開拓に必要な書類一式</td>
+                <th scope="row">サポートの対象</th>
+                <td>3種から1つ選んだ資料の作成</td>
+                <td className="col-rec">銀行開拓に使う資料一式の作成</td>
               </tr>
               <tr>
-                <th scope="row">最終の書類点数</th>
+                <th scope="row">対象の資料の点数</th>
                 <td>2点</td>
                 <td className="col-rec">全{PREMIUM_DOC_COUNT}点</td>
               </tr>
@@ -213,8 +215,8 @@ export function Landing() {
       </section>
 
       <section className="wrap" id="flow">
-        <p className="kicker">お申込みから納品まで</p>
-        <h2>完成書類が届くまで。</h2>
+        <p className="kicker">お申込みから完了まで</p>
+        <h2>資料が仕上がるまで。</h2>
         <ol className="step-flow step-flow-4">
           {STEPS.map((step) => (
             <li className="step-card" key={step.no}>
@@ -225,7 +227,7 @@ export function Landing() {
           ))}
         </ol>
         <p className="fine">
-          キャンセルは、完成書類のお渡し前は全額ご返金します。お渡し後のご返金はいたしかねます。公式LINE「{LINE_NAME}」でも受け付けます。
+          キャンセルは、最初の添削結果をお返しする前は全額ご返金します。お返しした後のご返金はいたしかねます。公式LINE「{LINE_NAME}」でも受け付けます。
         </p>
       </section>
 
@@ -246,7 +248,13 @@ export function Landing() {
           <details>
             <summary>手元に残るものは何ですか。</summary>
             <p>
-              ライトプランは、選んだ1種類の提出用完成書類2点です。プレミアムプランは、銀行開拓の書類一式 全{PREMIUM_DOC_COUNT}点です。
+              ひな形、記入例、書き方の説明と、添削とアドバイスを反映してご自身で仕上げた資料です。ライトプランは選んだ1種類の資料2点、プレミアムプランは銀行開拓に使う資料一式 全{PREMIUM_DOC_COUNT}点が対象です。
+            </p>
+          </details>
+          <details>
+            <summary>書類を代わりに作ってもらえますか。</summary>
+            <p>
+              申し訳ありません。お手伝いしたい気持ちはありますが、書類を代わりに作成することは、行政書士など資格を持つ専門家の領域にあたるため、お引き受けできません。資料を作るのはお客様ご自身で、ひな形、記入例、添削、アドバイスでお支えします。
             </p>
           </details>
           <details>
@@ -255,11 +263,11 @@ export function Landing() {
           </details>
           <details>
             <summary>支払いはどのようにしますか。</summary>
-            <p>銀行振込（{PROVIDER}からの請求書による前払い）のみです。ご入金の確認後に、完成した融資書類をお渡しします。</p>
+            <p>銀行振込（{PROVIDER}からの請求書による前払い）のみです。ご入金の確認後に、ひな形と記入例をお届けします。</p>
           </details>
           <details>
             <summary>ライトプランは、3つのうち複数選べますか。</summary>
-            <p>1回のお申込みで作るのは、3つのうち1つです。</p>
+            <p>1回のお申込みでサポートするのは、3つのうち1つです。</p>
           </details>
         </div>
       </section>
@@ -267,7 +275,7 @@ export function Landing() {
       <section className="finale">
         <div className="finale-inner">
           <p className="kicker">次の一歩</p>
-          <h2>完成した融資書類を、かばんへ。</h2>
+          <h2>ご自身で仕上げた資料を、かばんへ。</h2>
           <div className="hero-actions">
             <a className="btn btn-light" href="/apply">
               銀行振込で申し込む

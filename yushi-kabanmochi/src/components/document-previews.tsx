@@ -365,7 +365,7 @@ export function PremiumDocCards() {
 export function HeroDocStack() {
   return (
     <div className="hero-docs">
-      <p className="hero-docs-label">手元に残る完成書類の見本</p>
+      <p className="hero-docs-label">仕上がりのイメージ（見本）</p>
       <ol className="hero-doc-list">
         <li>
           <span>01</span>
