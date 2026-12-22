@@ -67,10 +67,21 @@ export function ThanksCard() {
     <section className="wrap wrap-narrow">
       <article className="thanks-card">
         <p className="kicker">受付</p>
-        <h1>お申込みを受け付けました。</h1>
-        <p>
-          {SERVICE_NAME}にお申込みいただき、ありがとうございます。{SIGNATURE}です。
-        </p>
+        <h1>{token === "" ? "受付完了のページです" : payload === null ? "受付番号を表示できません" : "お申込みを受け付けました。"}</h1>
+        {token === "" ? (
+          <>
+            <p>このページは、お申込みの直後に受付番号をお見せするページです。いまは表示できる受付内容がありません。</p>
+            <p>
+              <a className="btn btn-navy" href="/apply">
+                お申込みはこちら
+              </a>
+            </p>
+          </>
+        ) : (
+          <p>
+            {SERVICE_NAME}にお申込みいただき、ありがとうございます。{SIGNATURE}です。
+          </p>
+        )}
         {payload === undefined ? <p>受付内容を確認しています。</p> : null}
         {payload && plan ? (
           <>
@@ -143,10 +154,10 @@ export function ThanksCard() {
             <p>プランで迷われている場合は、資金の内容をもとに、合いそうなものをご一緒に考えます。</p>
           </>
         ) : null}
-        {payload === null ? (
+        {payload === null && token !== "" ? (
           <p>受付番号をこの画面に表示できません。お手元に番号がない場合は、公式LINEへお名前とご希望のプランをお送りください。</p>
         ) : null}
-        <p>2営業日を過ぎても連絡がないときは、公式LINE「{LINE_NAME}」へ受付番号を添えて再度メッセージをお送りください。</p>
+        <p>お申込みのあと、2営業日を過ぎても連絡がないときは、公式LINE「{LINE_NAME}」へ受付番号を添えて再度メッセージをお送りください。</p>
         <aside className="line-card">
           <img src="/images/kabanmochi-icon.webp" alt="かばんもち" width={480} height={480} />
           <div>

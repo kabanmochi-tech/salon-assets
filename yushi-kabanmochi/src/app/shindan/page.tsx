@@ -3,6 +3,7 @@ import { ShindanTool } from "@/components/shindan-tool";
 import { LINE_NAME, LINE_URL } from "@/lib/public";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/shindan" },
   title: "30秒の無料診断",
   description: "物件価格と自己資金から、借入比率と手元に残る目安を30秒で試します。公式LINE「かばんもち【公式】」の登録特典です。",
 };

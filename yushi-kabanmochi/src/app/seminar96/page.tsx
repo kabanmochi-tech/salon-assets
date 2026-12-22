@@ -3,6 +3,7 @@ import { SeminarShelf, StickyBuy } from "@/components/seminar-shelf";
 import { LINE_NAME, LINE_URL, NOTE_96_URL, SERVICE_NAME } from "@/lib/public";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/seminar96" },
   title: { absolute: "「かばんセミナー」当日資料＋96ファイル全公開" },
   description:
     "セミナー当日のプレゼン資料と、当日配布の96ファイル。9,973円（税込）、noteで販売。1ファイルあたり約104円。購入後すぐに受取リンクから使えます。",

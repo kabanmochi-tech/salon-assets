@@ -4,6 +4,7 @@ import { LIGHT_PLAN_FULL, PREMIUM_DOC_COUNT, PREMIUM_PLAN_FULL } from "@/lib/del
 import { PLANS, PROVIDER, priceLabel } from "@/lib/public";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/apply" },
   title: "お申込み",
   description: "融資のかばんもちのお申込み。ライトプランは3つから1つ、プレミアムプランは銀行開拓の書類一式。",
 };

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { LINE_NAME, LINE_URL, SERVICE_NAME } from "@/lib/public";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/video" },
   title: { absolute: "ビデオのかばんもち｜これから順次公開" },
   description:
     "ビデオのかばんもちは、これから順次投稿する講座です。いまはまだ視聴できません。準備ができたものからnoteの有料記事で公開し、お知らせは公式LINE「かばんもち【公式】」です。",
