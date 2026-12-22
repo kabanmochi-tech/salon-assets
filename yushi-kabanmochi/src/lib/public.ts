@@ -16,12 +16,12 @@ export const PLANS = [
     summary: "ライトプラン",
     priceEx: 29000,
     priceIn: 31900,
-    period: "必要資料の受領から10日以内",
-    review: "提出用の完成書類 2点",
+    period: "ご記入済みの資料の受領から10日以内",
+    review: "対象の資料 2点（伴走サポート、オンライン打ち合わせ1回）",
     audience: "信用金庫・信用組合、日本政策金融公庫",
     forWhom:
       "1つの資金で相談したい方。創業前の方も対象です。3つのうち1つを選びます。",
-    materials: "3つのうち1つ。公庫の創業計画書と事業計画、信金・信組の設備資金、信金・信組の運転資金。提出用の完成書類は2点です。",
+    materials: "3つのうち1つ。公庫の創業計画書と事業計画、信金・信組の設備資金、信金・信組の運転資金。サポートの対象になる資料は2点です。",
   },
   {
     id: "fullset",
@@ -29,10 +29,10 @@ export const PLANS = [
     summary: "プレミアムプラン",
     priceEx: 59000,
     priceIn: 64900,
-    period: "必要資料の受領から1か月以内",
-    review: "銀行開拓の書類一式 全6点",
+    period: "ご記入済みの資料の受領から1か月以内",
+    review: "銀行開拓の資料一式 全6点（伴走サポート、オンライン打ち合わせ1回）",
     audience: "信用金庫・信用組合・地方銀行（初めてのご相談）",
-    forWhom: "まだ取引のない金融機関へ、初めて持ち込む書類一式が必要な方。",
+    forWhom: "まだ取引のない金融機関へ、初めて持ち込む資料一式をご自身でそろえたい方。",
     materials:
       "全6点。法人概要書・会社紹介シート、決算書ハイライト、事業計画書・収支シミュレーション、所有物件・保有資産一覧、資金使途・返済原資サマリー、想定Q&A・持ち込みチェックリスト",
   },
@@ -42,7 +42,7 @@ export const PLAN_KINDS = [
   {
     id: "koko-startup",
     title: "公庫の創業計画書と事業計画",
-    when: "これから事業を始めるとき。日本政策金融公庫へ、創業計画書とその裏づけの事業計画を1セットで出します。",
+    when: "これから事業を始めるとき。日本政策金融公庫へ出す創業計画書と、その裏づけの事業計画を、ご自身で1セット書き上げます。",
   },
   {
     id: "shinkin-equipment",
@@ -99,8 +99,8 @@ export const PAYMENT_LABEL: Record<PaymentMethod, string> = {
 
 /** Days or months from the day the filled-in materials arrive to the review due date. */
 export const REVIEW_TERM: Record<PlanId, { days?: number; months?: number; label: string }> = {
-  pack: { days: 10, label: "必要資料の受領から10日" },
-  fullset: { months: 1, label: "必要資料の受領から1か月" },
+  pack: { days: 10, label: "ご記入済みの資料の受領から10日" },
+  fullset: { months: 1, label: "ご記入済みの資料の受領から1か月" },
 };
 
 export function planDisplayName(id: PlanId): string {

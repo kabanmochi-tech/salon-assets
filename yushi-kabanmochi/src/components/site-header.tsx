@@ -29,7 +29,7 @@ export function SiteHeader() {
             セミナー
           </a>
           <a className="nav-section" href="/#service">
-            成果物
+            内容
           </a>
           <a className="nav-section" href="/#plans">
             プラン

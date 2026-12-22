@@ -239,7 +239,7 @@ export function ApplyForm() {
               <span>
                 <strong>{planDisplayName(plan.id)}</strong>
                 <small>
-                  {plan.id === "pack" ? "3つから1つ　提出用の完成書類 2点" : `銀行開拓の書類一式 全${PREMIUM_DOC_COUNT}点`}
+                  {plan.id === "pack" ? "3つから1つ　対象の資料 2点" : `銀行開拓の資料一式 全${PREMIUM_DOC_COUNT}点`}
                   　{priceLabel(plan.priceEx, plan.priceIn)}
                 </small>
               </span>
@@ -250,11 +250,11 @@ export function ApplyForm() {
       </fieldset>
 
       <fieldset>
-        <legend>{plan === "fullset" ? "近い資金の種類" : "ライトプランで作る書類（3つから1つ）"}</legend>
+        <legend>{plan === "fullset" ? "近い資金の種類" : "ライトプランで取り組む資料（3つから1つ）"}</legend>
         <p className="help">
           {plan === "fullset"
-            ? `${PREMIUM_PLAN_FULL}は全${PREMIUM_DOC_COUNT}点の書類一式です。近い資金か「未定・相談したい」を選んでください。`
-            : `${LIGHT_PLAN_FULL}は、次の3つのうちどれか1つを選び、提出用の完成書類2点を作ります。`}
+            ? `${PREMIUM_PLAN_FULL}は全${PREMIUM_DOC_COUNT}点の資料一式が対象です。近い資金か「未定・相談したい」を選んでください。`
+            : `${LIGHT_PLAN_FULL}は、次の3つのうちどれか1つを選び、対象の資料2点をご自身で仕上げます。`}
         </p>
         <div className="choices">
           {PLAN_KINDS.filter((kind) => plan === "fullset" || kind.id !== "undecided").map((kind) => (
@@ -312,7 +312,7 @@ export function ApplyForm() {
         <p>
           <strong>銀行振込（{PROVIDER}からの請求書による前払い）</strong>
         </p>
-        <p className="help">この方法のみです。内容を確認のうえ、{PROVIDER}から請求書をお送りします。ご入金の確認後に、完成した融資書類をお渡しします。</p>
+        <p className="help">この方法のみです。内容を確認のうえ、{PROVIDER}から請求書をお送りします。ご入金の確認後に、ひな形と記入例をお届けします。</p>
         <input type="hidden" name="paymentMethod" value="bank" />
         {errors.paymentMethod ? <p className="error">{errors.paymentMethod}</p> : null}
       </div>
@@ -327,7 +327,7 @@ export function ApplyForm() {
         {errors.consultation ? (
           <span className="error">{errors.consultation}</span>
         ) : (
-          <span className="help">マイナンバー、口座番号、身分証の画像は送らないでください。書類づくりには不要です。</span>
+          <span className="help">マイナンバー、口座番号、身分証の画像は送らないでください。資料づくりには不要です。</span>
         )}
       </label>
 
@@ -339,8 +339,9 @@ export function ApplyForm() {
       <div className="terms-summary">
         <p className="kicker">お申込みの前に</p>
         <ul>
-          <li>お渡しの目安：ご入金の確認と必要資料の受領から、ライトプランは10日以内、プレミアムプランは1か月以内です。</li>
-          <li>返金：完成した融資書類をお渡しする前であれば、お支払い済みの料金を全額返金します。お渡し後の返金はいたしません。</li>
+          <li>資料を作成するのは、あくまでお客様ご自身です。かばんは伴走サポートとして、ひな形と記入例をお届けし、一度オンラインで打ち合わせをして、資料の精査とブラッシュアップを一緒に行います。書類を代わりに作成することはいたしません。</li>
+          <li>打ち合わせの目安：ご入金の確認と、ご記入済みの資料の受領から、ライトプランは10日以内、プレミアムプランは1か月以内に行います。</li>
+          <li>返金：ひな形と記入例（入力用の資料）をお届けする前であれば、お支払い済みの料金を全額返金します。お届けした後の返金はいたしません。</li>
           <li>送信の時点では契約は成立しません。内容を確認し、お受けできる旨をご連絡したあとに成立します。</li>
         </ul>
       </div>

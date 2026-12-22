@@ -125,7 +125,7 @@ export function nextAction(row: Row, today = todayTokyo()): NextAction {
       stage,
       urgency: "soon",
       label: "資料受領日を入力する",
-      detail: "入力すると納期の目安を自動で計算します。",
+      detail: "入力すると打ち合わせの目安を自動で計算します。",
       quick: "materials",
       quickLabel: "必要資料を受け取った（本日）",
     };
@@ -134,15 +134,15 @@ export function nextAction(row: Row, today = todayTokyo()): NextAction {
   return {
     stage,
     urgency: left < 0 ? "now" : left <= DUE_SOON_DAYS ? "soon" : "wait",
-    label: left < 0 ? "書類を仕上げてお渡しする（納期超過）" : "書類を仕上げてお渡しする",
+    label: left < 0 ? "打ち合わせをして一緒に磨く（目安超過）" : "打ち合わせをして一緒に磨く",
     detail:
       left < 0
-        ? `納期の目安（${formatYmd(due)}）を${-left}日過ぎています。`
+        ? `打ち合わせの目安（${formatYmd(due)}）を${-left}日過ぎています。`
         : left === 0
-          ? "納期の目安は本日です。"
-          : `納期の目安は${formatYmd(due)}（あと${left}日）です。`,
+          ? "打ち合わせの目安は本日です。"
+          : `打ち合わせの目安は${formatYmd(due)}（あと${left}日）です。`,
     quick: "done",
-    quickLabel: "書類をお渡しした（完了）",
+    quickLabel: "打ち合わせとブラッシュアップが済んだ（完了）",
   };
 }
 
@@ -165,7 +165,7 @@ export function byUrgency<T extends Row>(rows: T[], today = todayTokyo()): T[] {
 }
 
 /** Steps shown to the applicant. `current` is the index of the step now in progress. */
-export const PROGRESS_STEPS = ["お申込みの受付", "請求書のお届け", "ご入金の確認", "必要資料の受領・書類作成", "書類のお渡し"] as const;
+export const PROGRESS_STEPS = ["お申込みの受付", "請求書のお届け", "ご入金の確認", "ご記入済み資料の受領・精査", "打ち合わせとブラッシュアップ"] as const;
 
 export function progressIndex(row: Row): number {
   const stage = stageOf(row);

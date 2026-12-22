@@ -25,7 +25,7 @@ export function SampleSheets() {
   return (
     <div className="sheet-grid">
       <article className="sheet">
-        <p className="sheet-tag">作成イメージ（サンプル）</p>
+        <p className="sheet-tag">仕上がりイメージ（サンプル）</p>
         <p className="sheet-no">{SAMPLES[0].no}</p>
         <h3>{SAMPLES[0].title}</h3>
         <div className="sheet-page">
@@ -52,7 +52,7 @@ export function SampleSheets() {
       </article>
 
       <article className="sheet">
-        <p className="sheet-tag">作成イメージ（サンプル）</p>
+        <p className="sheet-tag">仕上がりイメージ（サンプル）</p>
         <p className="sheet-no">{SAMPLES[1].no}</p>
         <h3>{SAMPLES[1].title}</h3>
         <div className="sheet-page">
@@ -111,7 +111,7 @@ export function SampleSheets() {
       </article>
 
       <article className="sheet">
-        <p className="sheet-tag">作成イメージ（サンプル）</p>
+        <p className="sheet-tag">仕上がりイメージ（サンプル）</p>
         <p className="sheet-no">{SAMPLES[2].no}</p>
         <h3>{SAMPLES[2].title}</h3>
         <div className="sheet-page sheet-spread">
@@ -149,7 +149,7 @@ export function SampleSheets() {
       </article>
 
       <article className="sheet">
-        <p className="sheet-tag">作成イメージ（サンプル）</p>
+        <p className="sheet-tag">仕上がりイメージ（サンプル）</p>
         <p className="sheet-no">{SAMPLES[3].no}</p>
         <h3>{SAMPLES[3].title}</h3>
         <div className="sheet-page">
