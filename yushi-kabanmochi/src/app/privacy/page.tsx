@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { LINE_NAME, LINE_URL, PROVIDER, SERVICE_NAME } from "@/lib/public";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/privacy" },
   title: "プライバシーポリシー",
   description: `${SERVICE_NAME}における申込情報と提出書類の取扱い。`,
 };
@@ -68,7 +69,7 @@ export default function PrivacyPage() {
 
         <h2>9. 開示・訂正・削除等の請求</h2>
         <p>
-          ご自身の情報について、開示、訂正、追加、削除、利用停止を求めるときは、公式LINE「{LINE_NAME}」またはお申込み時のメールへの返信でご連絡ください。本人確認のうえ、合理的な期間内に対応します。法令により開示できない場合は、その旨をお伝えします。
+          ご自身の情報について、開示、訂正、追加、削除、利用停止を求めるときは、公式LINE「{LINE_NAME}」へ、受付番号を添えてご連絡ください。本人確認のうえ、合理的な期間内に対応します。法令により開示できない場合は、その旨をお伝えします。
         </p>
         <p>
           <a href={LINE_URL}>公式LINE「{LINE_NAME}」を開く</a>

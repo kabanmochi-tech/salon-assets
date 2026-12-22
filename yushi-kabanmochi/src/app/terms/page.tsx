@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DISCLAIMER, PLANS, PROVIDER, SERVICE_NAME, priceLabel } from "@/lib/public";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/terms" },
   title: "利用規約",
   description: `${SERVICE_NAME}の利用規約。完成した融資書類の作成支援、融資審査の非保証、知的財産、禁止事項、準拠法。`,
 };

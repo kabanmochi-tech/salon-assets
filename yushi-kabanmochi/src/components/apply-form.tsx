@@ -312,7 +312,7 @@ export function ApplyForm() {
         <p>
           <strong>銀行振込（{PROVIDER}からの請求書による前払い）</strong>
         </p>
-        <p className="help">この方法のみです。内容を確認のうえ、{PROVIDER}から請求書をお送りします。ご入金の確認後に資料をお渡しします。</p>
+        <p className="help">この方法のみです。内容を確認のうえ、{PROVIDER}から請求書をお送りします。ご入金の確認後に、完成した融資書類をお渡しします。</p>
         <input type="hidden" name="paymentMethod" value="bank" />
         {errors.paymentMethod ? <p className="error">{errors.paymentMethod}</p> : null}
       </div>
@@ -335,6 +335,15 @@ export function ApplyForm() {
         FAX番号
         <input type="text" name="faxNumber" tabIndex={-1} autoComplete="off" />
       </label>
+
+      <div className="terms-summary">
+        <p className="kicker">お申込みの前に</p>
+        <ul>
+          <li>お渡しの目安：ご入金の確認と必要資料の受領から、ライトプランは10日以内、プレミアムプランは1か月以内です。</li>
+          <li>返金：完成した融資書類をお渡しする前であれば、お支払い済みの料金を全額返金します。お渡し後の返金はいたしません。</li>
+          <li>送信の時点では契約は成立しません。内容を確認し、お受けできる旨をご連絡したあとに成立します。</li>
+        </ul>
+      </div>
 
       <label className="check">
         <input type="checkbox" name="agree" required />

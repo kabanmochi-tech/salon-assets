@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DISCLAIMER, LINE_NAME, LINE_URL, PLANS, PROVIDER, priceLabel } from "@/lib/public";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/tokushoho" },
   title: "特定商取引法に基づく表記",
   description: `${PROVIDER}が提供する融資のかばんもちの特定商取引法に基づく表記。`,
 };

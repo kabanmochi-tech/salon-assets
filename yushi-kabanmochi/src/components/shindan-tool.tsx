@@ -123,6 +123,9 @@ function Field({
   display: string;
   onChange: (value: number) => void;
 }) {
+  // The box keeps what is being typed; the value is brought into range when the
+  // field is left, so a number can be typed digit by digit.
+  const [draft, setDraft] = useState<string | null>(null);
   return (
     <label className="diag-field">
       <span>
@@ -135,10 +138,19 @@ function Field({
         min={min}
         max={max}
         step={step}
-        value={value}
+        inputMode="decimal"
+        value={draft ?? value}
         onChange={(event) => {
+          setDraft(event.target.value);
           const next = Number(event.target.value);
-          if (Number.isFinite(next)) onChange(Math.min(max, Math.max(min, next)));
+          if (event.target.value !== "" && Number.isFinite(next) && next >= min && next <= max) onChange(next);
+        }}
+        onBlur={() => {
+          if (draft !== null && draft !== "") {
+            const next = Number(draft);
+            if (Number.isFinite(next)) onChange(Math.min(max, Math.max(min, next)));
+          }
+          setDraft(null);
         }}
       />
     </label>

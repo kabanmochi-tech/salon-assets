@@ -152,3 +152,6 @@ export function isPaymentMethod(value: string): value is PaymentMethod {
 export function isAppStatus(value: string): value is AppStatus {
   return STATUSES.some((item) => item.id === value);
 }
+
+/** Public address of the site, used for canonical links, the sitemap and share cards. */
+export const SITE_URL = "https://yushi-kabanmochi.pages.dev";
