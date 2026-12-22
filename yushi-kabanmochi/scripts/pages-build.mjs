@@ -5,6 +5,16 @@ import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 
 const root = process.cwd();
+// Run the tools through Node directly. `npx` is a .cmd file on Windows, which a plain
+// spawn cannot start, and the build stopped there without saying why.
+const NEXT_BIN = join(root, "node_modules", "next", "dist", "bin", "next");
+const WRANGLER_BIN = join(root, "node_modules", "wrangler", "bin", "wrangler.js");
+
+function run(script, args, env = process.env) {
+  const result = spawnSync(process.execPath, [script, ...args], { stdio: "inherit", env });
+  if (result.error) console.error(`could not start ${script}: ${result.error.message}`);
+  return result.status ?? 1;
+}
 const api = join(root, "src", "app", "api");
 const hold = join(root, ".pages-api-hold");
 
@@ -24,10 +34,9 @@ function bundleFunctions() {
   const out = join(root, "out");
   const worker = join(out, "_worker.js");
   rmSync(worker, { recursive: true, force: true });
-  const bundled = spawnSync(
-    "npx",
+  const bundled = run(
+    WRANGLER_BIN,
     [
-      "wrangler",
       "pages",
       "functions",
       "build",
@@ -43,11 +52,10 @@ function bundleFunctions() {
       "--compatibility-flags",
       "nodejs_compat",
     ],
-    { stdio: "inherit", env: { ...process.env, WRANGLER_SEND_METRICS: "false" } },
+    { ...process.env, WRANGLER_SEND_METRICS: "false" },
   );
-  if ((bundled.status ?? 1) !== 0) return bundled.status ?? 1;
-  const check = spawnSync("node", ["scripts/verify-build.mjs"], { stdio: "inherit" });
-  return check.status ?? 1;
+  if (bundled !== 0) return bundled;
+  return run(join(root, "scripts", "verify-build.mjs"), []);
 }
 
 try {
@@ -57,9 +65,9 @@ try {
     cpSync(api, hold, { recursive: true });
     rmSync(api, { recursive: true, force: true });
   }
-  const result = spawnSync("npx", ["next", "build"], { stdio: "inherit", env: process.env });
+  const built = run(NEXT_BIN, ["build"]);
   restore();
-  if ((result.status ?? 1) !== 0) process.exit(result.status ?? 1);
+  if (built !== 0) process.exit(built);
   process.exit(bundleFunctions());
 } catch (error) {
   restore();
