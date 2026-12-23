@@ -108,7 +108,26 @@ export async function adminSessionValid(token: string | undefined | null): Promi
   const exp = Number(body);
   if (!Number.isFinite(exp) || exp < Date.now()) return false;
   const secret = await keyFor("admin_session_key");
-  return macEqual(signature, mac(secret, `admin.${body}`));
+  if (!macEqual(signature, mac(secret, `admin.${body}`))) return false;
+  // Logging out ends every session issued before it, so a copied cookie stops
+  // working at once instead of living on until it expires.
+  return exp - SESSION_MS > (await sessionsVoidBefore());
+}
+
+const VOID_KEY = "admin_sessions_void_before";
+
+async function sessionsVoidBefore(): Promise<number> {
+  const rows = await sql<{ value: string }>("select value from app_settings where key = ?", [VOID_KEY]);
+  const value = Number(rows[0]?.value ?? 0);
+  return Number.isFinite(value) ? value : 0;
+}
+
+/** Ends every admin session issued up to now. Called on logout. */
+export async function endAdminSessions(): Promise<void> {
+  await sql(
+    "insert into app_settings (key, value, updated_at) values (?, ?, ?) on conflict (key) do update set value = excluded.value, updated_at = excluded.updated_at",
+    [VOID_KEY, String(Date.now()), nowIso()],
+  );
 }
 
 export function adminPasswordConfigured(): boolean {

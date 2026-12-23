@@ -6,6 +6,7 @@ import { POST as adminUpdate } from "@/app/api/admin/applications/[id]/route";
 import { POST as adminResend } from "@/app/api/admin/applications/[id]/resend-notify/route";
 import { GET as adminExport } from "@/app/api/admin/export/route";
 import { POST as adminLogin } from "@/app/api/admin/login/route";
+import { POST as adminLogout } from "@/app/api/admin/logout/route";
 import { GET as health } from "@/app/api/health/route";
 import { GET as live } from "@/app/api/health/live/route";
 import { applicationStats, claimUndelivered, getApplication, listApplications, listEvents } from "@/lib/applications";
@@ -360,5 +361,25 @@ describe("application → notification → confirmation → admin → health", (
     expect(response.status).toBe(200);
     expect((await response.json()).notifyBacklog).toBe(0);
     await flushBackground();
+  });
+
+  it("ends the session on logout, so a copied cookie stops working at once", async () => {
+    const exportWith = (value: string) => adminExport(new Request(`${ORIGIN}/api/admin/export`, { headers: { cookie: value } }));
+    expect((await exportWith(cookie)).status).toBe(200);
+
+    // A stranger posting to logout does not sign the admin out.
+    await adminLogout(form("/api/admin/logout", {}));
+    expect((await exportWith(cookie)).status).toBe(200);
+
+    const out = await adminLogout(form("/api/admin/logout", {}, cookie));
+    expect(out.status).toBe(303);
+    expect(out.headers.get("set-cookie")).toMatch(/Max-Age=0/i);
+    expect((await exportWith(cookie)).status).toBe(303);
+
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    const again = await adminLogin(form("/api/admin/login", { password: PASSWORD }));
+    const fresh = again.headers.get("set-cookie")!.split(";")[0]!;
+    expect((await exportWith(fresh)).status).toBe(200);
+    expect((await exportWith(cookie)).status).toBe(303);
   });
 });
