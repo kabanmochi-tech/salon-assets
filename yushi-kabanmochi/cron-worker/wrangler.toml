@@ -1,0 +1,15 @@
+# A tiny scheduled Worker that calls the site's health endpoint every 10 minutes.
+# That call is what re-sends owner notifications that failed and sends the daily
+# summary. GitHub's scheduler runs far less often than asked, so this does the
+# timekeeping; the GitHub workflow stays as the one that emails on failure.
+# Deploy from this folder:  npx wrangler deploy
+name = "yushi-kabanmochi-tick"
+main = "index.js"
+compatibility_date = "2026-12-20"
+workers_dev = false
+
+[triggers]
+crons = ["*/10 * * * *"]
+
+[vars]
+HEALTH_URL = "https://yushi-kabanmochi.pages.dev/api/health"
