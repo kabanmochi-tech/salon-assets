@@ -40,7 +40,10 @@ export function Landing() {
                   <span className="pill-meta">
                     <span>3つから1つ</span>
                     <span>対象の資料2点</span>
-                    <b>{yen.format(pack.priceEx)}円</b>
+                    <b>
+                      {yen.format(pack.priceEx)}円
+                      <span className="pill-tax">（税別／税込{yen.format(pack.priceIn)}円）</span>
+                    </b>
                   </span>
                 </li>
                 <li>
@@ -48,7 +51,10 @@ export function Landing() {
                   <span className="pill-meta">
                     <span>銀行開拓の資料一式</span>
                     <span>全{PREMIUM_DOC_COUNT}点</span>
-                    <b>{yen.format(full.priceEx)}円</b>
+                    <b>
+                      {yen.format(full.priceEx)}円
+                      <span className="pill-tax">（税別／税込{yen.format(full.priceIn)}円）</span>
+                    </b>
                   </span>
                 </li>
               </ul>
