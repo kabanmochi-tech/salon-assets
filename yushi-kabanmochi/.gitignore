@@ -1,0 +1,19 @@
+node_modules/
+.next/
+out/
+.pglite/
+.wrangler/
+.pages-api-hold/
+.dev.vars
+.env
+.env.*
+!.env.example
+!.dev.vars.example
+*.log
+tsconfig.tsbuildinfo
+# Backups and exports hold personal data.
+backups/
+*.dump
+*.sql.gz
+*.csv
+kabanmochi-d1-import.sql
