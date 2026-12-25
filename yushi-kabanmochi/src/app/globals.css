@@ -1667,6 +1667,7 @@ textarea { min-height: 8.5rem; resize: vertical; }
   align-items: baseline;
 }
 .hero-pills .pill-meta b { font-weight: 700; color: #fff2df; }
+.hero-pills .pill-meta b .pill-tax { display: inline; font-size: 0.8rem; font-weight: 500; white-space: nowrap; }
 .hero-docs { margin-top: 0.2rem; }
 .hero-docs-label {
   margin: 0 0 0.45rem;

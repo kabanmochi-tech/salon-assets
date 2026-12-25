@@ -11,5 +11,9 @@ workers_dev = false
 [triggers]
 crons = ["*/10 * * * *"]
 
+# Keep the tick logs, so a missed or unhealthy call can be looked up later.
+[observability]
+enabled = true
+
 [vars]
 HEALTH_URL = "https://yushi-kabanmochi.pages.dev/api/health"
