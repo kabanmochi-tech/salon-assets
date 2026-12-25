@@ -1136,6 +1136,15 @@ textarea { min-height: 8.5rem; resize: vertical; }
 .diag-field span { display: flex; justify-content: space-between; gap: 0.5rem; align-items: baseline; }
 .diag-field input[type="range"] { width: 100%; margin: 0; }
 .diag-field input[type="number"] { width: 100%; min-height: 2.7rem; border: 1px solid #e7e5e4; border-radius: 10px; padding: 0.4rem 0.6rem; }
+.shindan-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin: 0.4rem 0 1.1rem; }
+.shindan-switch a { display: grid; gap: 0.15rem; min-width: 0; padding: 0.65rem 0.75rem; border: 1px solid #e7e5e4; border-radius: 14px; background: #fff; color: #44403c; text-decoration: none; }
+.shindan-switch a b { font-size: 1rem; color: #0f172a; }
+.shindan-switch a span { font-size: 0.78rem; color: #64748b; }
+.shindan-switch a strong { font-size: 0.88rem; font-weight: 700; color: #0f172a; }
+.shindan-switch a[aria-current="page"] { border: 2px solid #0f172a; background: #0f172a; }
+.shindan-switch a[aria-current="page"] b, .shindan-switch a[aria-current="page"] strong { color: #fff; }
+.shindan-switch a[aria-current="page"] span { color: #cbd5e1; }
+.shindan-switch a:not([aria-current="page"]):hover { border-color: #0f172a; }
 .kessan-field { margin-bottom: 0.9rem; }
 .kessan-field label { font-weight: 700; }
 .kessan-field p { margin: 0.1rem 0 0.3rem; color: #64748b; font-size: 0.8rem; }
