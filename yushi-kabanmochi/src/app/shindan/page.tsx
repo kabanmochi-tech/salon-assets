@@ -16,6 +16,7 @@ export default function ShindanPage() {
       <p>5つ動かすだけで、借入と毎月の手残り目安が出ます。保存はしません。</p>
       <ShindanTool />
       <p className="fine">
+        決算書の数字から見たい方は、<a href="/kessan">5つの数字の無料診断</a>へ。{" "}
         公開や質問は、公式LINE「{LINE_NAME}」へ。{" "}
         <a href={LINE_URL}>友だち追加</a>
       </p>
