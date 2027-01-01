@@ -39,7 +39,7 @@ export function mailConfig(): { apiKey: string; from: string; replyTo: string | 
   return { apiKey, from, replyTo: replyTo || null };
 }
 
-/** Where the daily summary for the owner goes. Needs the mail settings too. */
+/** Where the new-application notice and the daily summary go. Needs the mail settings too. */
 export function ownerEmail(): string | null {
   const value = envValue("OWNER_NOTIFY_EMAIL").trim();
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && value.length <= 200 ? value : null;

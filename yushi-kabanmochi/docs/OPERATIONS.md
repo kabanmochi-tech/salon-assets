@@ -15,7 +15,7 @@
 | 公開ページ | Cloudflare Pages 静的アセット | 案内、申込フォーム、サンクス、管理画面の枠 |
 | API | Pages Functions | 申込の保存、管理操作、通知、ヘルスチェック |
 | データベース | Cloudflare D1（バインディング `DB`） | 申込、通知の記録、履歴、署名鍵、レート制限 |
-| オーナー通知 | `APPLY_NOTIFY_WEBHOOK_URL` へ署名付き POST | 申込のたびにオーナーへ知らせる |
+| オーナー通知 | サイトから `OWNER_NOTIFY_EMAIL` へ直接メール（Resend）。送れないときだけ `APPLY_NOTIFY_WEBHOOK_URL` へ署名付き POST | 申込のたびにオーナーへ知らせる |
 | 受付確認メール | Resend（`RESEND_API_KEY`、`RESEND_FROM_EMAIL`） | 未設定なら送らない |
 
 申込1件の流れは次のとおりです。
@@ -36,13 +36,13 @@
 | --- | --- | --- |
 | D1 バインディング `DB` | 必須 | 申込の保存先。ないと `/api/health` が 503 |
 | `KABANMOCHI_ADMIN_PASSWORD` | 必須 | `/admin` のパスワード |
-| `APPLY_NOTIFY_WEBHOOK_URL` | 必須 | オーナー通知の送信先 |
-| `APPLY_NOTIFY_WEBHOOK_SECRET` | 必須 | オーナー通知の署名用 |
+| `APPLY_NOTIFY_WEBHOOK_URL` | 予備 | メールで送れないときのオーナー通知の送信先。`main` の見張りが設定の有無を見るので、消すときは見張りも直す |
+| `APPLY_NOTIFY_WEBHOOK_SECRET` | 予備 | 上の通知の署名用 |
 | `APP_BASE_URL` | 推奨 | サイトの公開オリジン |
 | `RESEND_API_KEY` | 任意 | 受付確認メール |
 | `RESEND_FROM_EMAIL` | 任意 | 受付確認メールの差出人 |
 | `RESEND_REPLY_TO` | 任意 | 返信先 |
-| `OWNER_NOTIFY_EMAIL` | 任意 | 毎朝の「今日やること」メールの宛先。`RESEND_API_KEY` と `RESEND_FROM_EMAIL` も必要 |
+| `OWNER_NOTIFY_EMAIL` | 必須 | 申込の即時通知と、毎朝の「今日やること」メールの宛先。`RESEND_API_KEY` と `RESEND_FROM_EMAIL` も必要 |
 
 ---
 

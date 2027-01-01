@@ -45,7 +45,8 @@ async function attempt() {
   if (!health || health.status !== 200 || !body?.ok) problems.push(`/api/health が正常ではありません（HTTP ${health?.status ?? "応答なし"}）。D1 のバインディングとマイグレーションを確認してください`);
   else {
     if (!body.config?.adminPassword) problems.push("管理用パスワードが未設定です");
-    if (!body.config?.notifyWebhook) problems.push("オーナー通知の設定がありません");
+    // dailyDigest is true when the site can mail the owner, which is how notices go out.
+    if (!body.config?.dailyDigest && !body.config?.notifyWebhook) problems.push("オーナー通知の設定がありません");
   }
   const apply = await fetch(`${base}/api/applications`, {
     method: "POST",

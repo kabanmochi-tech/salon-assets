@@ -11,7 +11,7 @@
 | 公開ページ | Cloudflare Pages 静的アセット | `/` `/apply` `/thanks` `/admin` など。コールドスタートなし |
 | API | Pages Functions（`functions/`） | 申込、管理、通知の再送、ヘルスチェック |
 | データベース | D1 `yushi-kabanmochi`（バインディング名 `DB`） | 申込、通知の記録、履歴、署名鍵、レート制限 |
-| オーナー通知 | `APPLY_NOTIFY_WEBHOOK_URL` | 申込のたびに署名付き POST。失敗は3回まで再試行 |
+| オーナー通知 | `OWNER_NOTIFY_EMAIL`（Resend） | 申込のたびにサイトから直接メール。失敗は3回まで再試行し、それでも送れなければ `APPLY_NOTIFY_WEBHOOK_URL` へ署名付き POST |
 | 受付確認メール | Resend（任意） | 未設定なら送らず「未設定のため送信なし」と記録 |
 
 本番で `DB` バインディングがないとき、アプリはメモリ上の一時DBへ切り替えません。`/api/health` は 503 を返します。
@@ -108,13 +108,13 @@ GitHub にシークレットを2つ入れると、`cursor/yushi-kabanmochi-067e`
 | --- | --- | --- |
 | D1 バインディング `DB` | 必須 | 申込の保存先。ないと申込を受け付けず、`/api/health` が 503 |
 | `KABANMOCHI_ADMIN_PASSWORD` | 必須 | `/admin` のパスワード |
-| `APPLY_NOTIFY_WEBHOOK_URL` | 必須 | オーナー通知の送信先 |
-| `APPLY_NOTIFY_WEBHOOK_SECRET` | 必須 | オーナー通知の署名用 |
+| `APPLY_NOTIFY_WEBHOOK_URL` | 予備 | メールで送れないときのオーナー通知の送信先 |
+| `APPLY_NOTIFY_WEBHOOK_SECRET` | 予備 | 上の通知の署名用 |
 | `APP_BASE_URL` | 推奨 | 公開オリジン。通知内の管理画面リンクと CSRF の照合に使う |
 | `RESEND_API_KEY` | 任意 | 受付確認メール |
 | `RESEND_FROM_EMAIL` | 任意 | 受付確認メールの差出人 |
 | `RESEND_REPLY_TO` | 任意 | 返信先 |
-| `OWNER_NOTIFY_EMAIL` | 任意 | 毎朝の「今日やること」メールの宛先（メール設定も必要） |
+| `OWNER_NOTIFY_EMAIL` | 必須 | 申込の即時通知と、毎朝の「今日やること」メールの宛先（メール設定も必要） |
 
 ## Render の Postgres から D1 へ移す
 
