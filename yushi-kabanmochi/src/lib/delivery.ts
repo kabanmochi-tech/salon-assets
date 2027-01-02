@@ -10,22 +10,27 @@ import {
 import { appBaseUrl, mailConfig } from "@/lib/env";
 import { sealThanks, STATUS_LINK_DAYS } from "@/lib/keys";
 import { sendAutoreply } from "@/lib/mailer";
-import { sendApplicationWebhook } from "@/lib/notify";
+import { notifyOwner } from "@/lib/owner-notify";
 
 function log(evt: string, row: ApplicationRow, extra: Record<string, unknown>) {
   // Receipt number only: no name, email or other personal data in logs.
   console.log(JSON.stringify({ evt, receipt: row.receipt_no, ...extra }));
 }
 
-/** Notifies the owner and stores the outcome. Returns whether the webhook was accepted. */
-export async function deliverWebhook(row: ApplicationRow, redelivery: boolean): Promise<boolean> {
-  const result = await sendApplicationWebhook(row, { redelivery });
+/**
+ * Notifies the owner, by mail or else by webhook, and stores the outcome in the
+ * webhook_* columns, which hold the owner notification whichever way it went.
+ * Returns whether it was accepted. `manual` is the button on the admin screen.
+ */
+export async function deliverWebhook(row: ApplicationRow, redelivery: boolean, manual = false): Promise<boolean> {
+  const result = await notifyOwner(row, { redelivery, manual });
   await saveWebhookResult(row.id, result);
-  log(result.ok ? "webhook_sent" : "webhook_failed", row, { attempts: result.attempts, status: result.status, error: result.error });
+  log(result.ok ? "webhook_sent" : "webhook_failed", row, { channel: result.channel, attempts: result.attempts, status: result.status, error: result.error });
+  const via = result.channel === "mail" ? "メール" : "Webhook";
   await recordEvent(
     row.id,
     result.ok ? "webhook_sent" : "webhook_failed",
-    result.ok ? `オーナー通知を送信（${result.attempts}回目で成功）` : `オーナー通知に失敗（${result.error ?? "unknown"}）`,
+    result.ok ? `オーナー通知を送信（${via}・${result.attempts}回目で成功）` : `オーナー通知に失敗（${via}：${result.error ?? "unknown"}）`,
   );
   return result.ok;
 }

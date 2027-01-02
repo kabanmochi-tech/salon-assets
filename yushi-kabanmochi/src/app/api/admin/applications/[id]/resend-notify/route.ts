@@ -33,7 +33,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       const outcome = await deliverAutoreply(row);
       return seeOther(adminReturnPath(back, outcome === "sent" ? { m: "mail" } : { e: outcome === "skipped" ? "mailunset" : "resend" }, id));
     }
-    const sent = await deliverWebhook(row, true);
+    const sent = await deliverWebhook(row, true, true);
     return seeOther(adminReturnPath(back, sent ? { m: "resent" } : { e: "resend" }, id));
   } catch (error) {
     console.error(JSON.stringify({ evt: "admin_resend_failed", name: error instanceof Error ? error.name : "error" }));
