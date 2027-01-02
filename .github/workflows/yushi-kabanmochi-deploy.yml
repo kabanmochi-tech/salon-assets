@@ -1,0 +1,78 @@
+name: yushi-kabanmochi deploy
+
+# Deploys the app branch to Cloudflare Pages the same way every time: type check,
+# tests, a build that contains both the pages and the server side, database
+# migrations, upload, then a check of the live site from the outside.
+# Needs two repository secrets: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+# Until they are set, this workflow does nothing and says so.
+on:
+  push:
+    branches:
+      - "cursor/yushi-kabanmochi-067e"
+    paths:
+      - "yushi-kabanmochi/**"
+      - ".github/workflows/yushi-kabanmochi-deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yushi-kabanmochi-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: yushi-kabanmochi
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - name: Check that deploy credentials are set
+        id: ready
+        working-directory: .
+        run: |
+          if [ -z "${CLOUDFLARE_API_TOKEN}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID}" ]; then
+            echo "::notice::CLOUDFLARE_API_TOKEN と CLOUDFLARE_ACCOUNT_ID が未設定のため、自動デプロイは行いません（docs/CLOUDFLARE_PAGES.md「自動デプロイ」）"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.ready.outputs.ready == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.ready.outputs.ready == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: yushi-kabanmochi/package-lock.json
+      - name: Install
+        if: steps.ready.outputs.ready == 'true'
+        run: npm ci
+      - name: Type check
+        if: steps.ready.outputs.ready == 'true'
+        run: npm run typecheck
+      - name: Build (pages and server side together)
+        if: steps.ready.outputs.ready == 'true'
+        run: |
+          npm run build
+          printf '{"commit":"%s"}\n' "${GITHUB_SHA}" > out/build.json
+      - name: Test
+        if: steps.ready.outputs.ready == 'true'
+        run: npm test
+      - name: Apply database migrations
+        if: steps.ready.outputs.ready == 'true'
+        run: npx wrangler d1 migrations apply yushi-kabanmochi --remote
+      - name: Deploy to Cloudflare Pages
+        if: steps.ready.outputs.ready == 'true'
+        run: npx wrangler pages deploy out --project-name yushi-kabanmochi --branch "cursor/yushi-kabanmochi-067e" --commit-hash "${GITHUB_SHA}"
+      - name: Check the live site
+        if: steps.ready.outputs.ready == 'true'
+        env:
+          EXPECT_COMMIT: ${{ github.sha }}
+        run: node scripts/verify-live.mjs https://yushi-kabanmochi.pages.dev
